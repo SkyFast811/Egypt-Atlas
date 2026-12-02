@@ -42,13 +42,29 @@ function MapGenCluster({ data, name }: MapGenClusterProps) {
 	const [photoPlaceId, setPhotoPlaceId] = useState<number | null>(null);
 	const [zoom, setZoom] = useState(map?.getZoom() ?? 0);
 	const [visibleBounds, setVisibleBounds] = useState<LngLatBounds | null>(null);
+	const validData = useMemo(
+		() =>
+			data.filter(
+				(item) =>
+					Number.isFinite(item.lng) &&
+					Number.isFinite(item.lat) &&
+					item.lng >= -180 &&
+					item.lng <= 180 &&
+					item.lat >= -90 &&
+					item.lat <= 90,
+			),
+		[data],
+	);
 	const bounds = new LngLatBounds();
-	data.forEach((item) => {
+	validData.forEach((item) => {
 		bounds.extend([item.lng, item.lat]);
 	});
-	const cameraOptions = map?.cameraForBounds(bounds, {
-		padding: 50,
-	});
+	const cameraOptions =
+		map && validData.length > 0
+			? map.cameraForBounds(bounds, {
+					padding: 50,
+				})
+			: undefined;
 	const optimalZoom = cameraOptions?.zoom;
 	const optimalCenter = cameraOptions?.center;
 
@@ -71,8 +87,10 @@ function MapGenCluster({ data, name }: MapGenClusterProps) {
 	}, [map]);
 	const visibleData = useMemo(() => {
 		if (!isLoaded || !visibleBounds) return [];
-		return data.filter((item) => visibleBounds.contains([item.lng, item.lat]));
-	}, [data, isLoaded, visibleBounds]);
+		return validData.filter((item) =>
+			visibleBounds.contains([item.lng, item.lat]),
+		);
+	}, [validData, isLoaded, visibleBounds]);
 
 	const handleClusterClick = () => {
 		if (!map || !optimalCenter) return;
@@ -85,7 +103,7 @@ function MapGenCluster({ data, name }: MapGenClusterProps) {
 		});
 	};
 
-	if (!map || !isLoaded) return null;
+	if (!map || !isLoaded || validData.length === 0) return null;
 	return (
 		<>
 			{!expanded && zoom < 5.5 ? (

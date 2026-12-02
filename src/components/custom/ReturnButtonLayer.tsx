@@ -33,7 +33,7 @@ function ReturnButtonLayer() {
 				<Button
 					onClick={handleClick}
 					variant="secondary"
-					className="absolute top-3 left-3 z-20"
+					className="fixed top-20 left-3 z-20"
 				>
 					<RotateCw className="w-4 h-4 mr-2" />
 					Return
