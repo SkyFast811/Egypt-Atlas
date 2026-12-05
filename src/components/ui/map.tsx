@@ -32,10 +32,39 @@ if (typeof window !== "undefined" && !MapLibreGL.getWorkerUrl()) {
 	);
 }
 
+if (
+	typeof window !== "undefined" &&
+	MapLibreGL.getRTLTextPluginStatus() === "unavailable"
+) {
+	void MapLibreGL.setRTLTextPlugin(
+		"https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js",
+		true,
+	).catch((error: unknown) => {
+		console.error("تعذر تحميل دعم النصوص العربية في الخريطة.", error);
+	});
+}
+
 const defaultStyles = {
 	dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
 	light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
 };
+
+function preferArabicMapLabels(map: MapLibreGL.Map) {
+	for (const layer of map.getStyle().layers) {
+		if (layer.type !== "symbol") continue;
+		const textField = layer.layout?.["text-field"];
+		if (textField === undefined) continue;
+		if (!JSON.stringify(textField).includes("name")) continue;
+
+		map.setLayoutProperty(layer.id, "text-field", [
+			"coalesce",
+			["get", "name:ar"],
+			["get", "name:nonlatin"],
+			["get", "name:en"],
+			["get", "name"],
+		]);
+	}
+}
 
 // A tile-less, dependency-free style with a transparent background. Use it for
 // data visualizations (choropleths, world arcs, dot maps) where you draw your
@@ -223,9 +252,9 @@ function DefaultLoader() {
 	return (
 		<div className="bg-background/50 absolute inset-0 z-10 flex items-center justify-center backdrop-blur-xs">
 			<div className="flex gap-1">
-				<span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full" />
-				<span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full [animation-delay:150ms]" />
-				<span className="bg-muted-foreground/60 size-1.5 animate-pulse rounded-full [animation-delay:300ms]" />
+				<span className="bg-muted-foreground/60 motion-safe:animate-pulse size-1.5 rounded-full" />
+				<span className="bg-muted-foreground/60 motion-safe:animate-pulse size-1.5 rounded-full [animation-delay:150ms]" />
+				<span className="bg-muted-foreground/60 motion-safe:animate-pulse size-1.5 rounded-full [animation-delay:300ms]" />
 			</div>
 		</div>
 	);
@@ -308,11 +337,34 @@ const MapComponent = forwardRef<MapRef, MapProps>(function MapComponent(
 				compact: true,
 			},
 			...props,
+			locale: {
+				...props.locale,
+				"AttributionControl.ToggleAttribution": "عرض بيانات الخريطة",
+				"AttributionControl.MapFeedback": "إرسال ملاحظات عن الخريطة",
+				"FullscreenControl.Enter": "ملء الشاشة",
+				"FullscreenControl.Exit": "الخروج من ملء الشاشة",
+				"GeolocateControl.FindMyLocation": "تحديد موقعي",
+				"GeolocateControl.LocationNotAvailable": "تعذر تحديد الموقع",
+				"Map.Title": "خريطة مصر",
+				"Marker.Title": "علامة على الخريطة",
+				"NavigationControl.ResetBearing":
+					"اسحب لتدوير الخريطة، وانقر لإعادة الشمال إلى الأعلى",
+				"NavigationControl.ZoomIn": "تكبير",
+				"NavigationControl.ZoomOut": "تصغير",
+				"Popup.Close": "إغلاق النافذة",
+				"CooperativeGesturesHandler.WindowsHelpText":
+					"استخدم Ctrl مع التمرير لتكبير الخريطة",
+				"CooperativeGesturesHandler.MacHelpText":
+					"استخدم ⌘ مع التمرير لتكبير الخريطة",
+				"CooperativeGesturesHandler.MobileHelpText":
+					"استخدم إصبعين لتحريك الخريطة",
+			},
 			...viewport,
 		});
 
 		const styleLoadHandler = () => {
 			styleSwapInFlightRef.current = false;
+			preferArabicMapLabels(map);
 			setIsStyleLoaded(true);
 		};
 		const loadHandler = () => setIsLoaded(true);
@@ -643,7 +695,7 @@ function PopupCloseButton({ onClick }: { onClick: () => void }) {
 		<button
 			type="button"
 			onClick={onClick}
-			aria-label="Close popup"
+			aria-label="إغلاق النافذة"
 			className="focus-visible:ring-ring hover:bg-muted text-foreground absolute top-1 right-1 z-10 inline-flex size-5 cursor-pointer items-center justify-center rounded-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset"
 		>
 			<X className="size-3.5" />
@@ -709,7 +761,7 @@ function MarkerPopup({
 		<div
 			className={cn(
 				"bg-popover text-popover-foreground relative max-h-[min(70vh,32rem)] max-w-62 overflow-y-auto overscroll-contain rounded-md border p-3 shadow-md",
-				"animate-in fade-in-0 zoom-in-95 duration-200 ease-out",
+				"motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-200 ease-out",
 				className,
 			)}
 		>
@@ -798,7 +850,7 @@ function MarkerTooltip({
 		<div
 			className={cn(
 				"bg-foreground text-background pointer-events-auto rounded-md px-2 py-1 text-xs text-balance shadow-md",
-				"animate-in fade-in-0 zoom-in-95 duration-200 ease-out",
+				"motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-200 ease-out",
 				className,
 			)}
 		>
@@ -974,10 +1026,10 @@ function MapControls({
 		>
 			{showZoom && (
 				<ControlGroup>
-					<ControlButton onClick={handleZoomIn} label="Zoom in">
+					<ControlButton onClick={handleZoomIn} label="تكبير">
 						<Plus className="size-4" />
 					</ControlButton>
-					<ControlButton onClick={handleZoomOut} label="Zoom out">
+					<ControlButton onClick={handleZoomOut} label="تصغير">
 						<Minus className="size-4" />
 					</ControlButton>
 				</ControlGroup>
@@ -991,7 +1043,7 @@ function MapControls({
 				<ControlGroup>
 					<ControlButton
 						onClick={handleLocate}
-						label="Find my location"
+						label="تحديد موقعي"
 						disabled={waitingForLocation}
 					>
 						{waitingForLocation ? (
@@ -1004,7 +1056,7 @@ function MapControls({
 			)}
 			{showFullscreen && (
 				<ControlGroup>
-					<ControlButton onClick={handleFullscreen} label="Toggle fullscreen">
+					<ControlButton onClick={handleFullscreen} label="تبديل ملء الشاشة">
 						<Maximize className="size-4" />
 					</ControlButton>
 				</ControlGroup>
@@ -1039,14 +1091,14 @@ function CompassButton({ onClick }: { onClick: () => void }) {
 	}, [map]);
 
 	return (
-		<ControlButton onClick={onClick} label="Reset bearing to north">
+		<ControlButton onClick={onClick} label="إعادة الاتجاه إلى الشمال">
 			<svg
 				ref={compassRef}
 				viewBox="0 0 24 24"
 				className="size-5"
 				style={{ transformStyle: "preserve-3d" }}
 			>
-				<title>Compass</title>
+				<title>البوصلة</title>
 				<path d="M12 2L16 12H12V2Z" className="fill-red-500" />
 				<path d="M12 2L8 12H12V2Z" className="fill-red-300" />
 				<path d="M12 22L16 12H12V22Z" className="fill-muted-foreground/60" />
@@ -1138,7 +1190,7 @@ function MapPopup({
 		<div
 			className={cn(
 				"bg-popover text-popover-foreground relative max-w-62 rounded-md border p-3 shadow-md",
-				"animate-in fade-in-0 zoom-in-95 duration-200 ease-out",
+				"motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-200 ease-out",
 				className,
 			)}
 		>

@@ -1,13 +1,26 @@
 export const placeCategories = [
-	{ id: "all", label: "All places" },
-	{ id: "cafe", label: "Cafes" },
-	{ id: "restaurant", label: "Restaurants" },
-	{ id: "hotel", label: "Hotels" },
-	{ id: "shop", label: "Shops" },
-	{ id: "other", label: "Other" },
+	{ id: "all", label: "جميع الأماكن" },
+	{ id: "cafe", label: "المقاهي" },
+	{ id: "restaurant", label: "المطاعم" },
+	{ id: "hotel", label: "الفنادق" },
+	{ id: "shop", label: "المحلات" },
+	{ id: "other", label: "أخرى" },
 ] as const;
 
 export type PlaceCategory = (typeof placeCategories)[number]["id"];
+
+export function getPoiCategoryLabel(category: string): string {
+	switch (category) {
+		case "natural":
+			return "معلم طبيعي";
+		case "modern human made":
+			return "مكان حديث";
+		case "historic human made":
+			return "موقع تاريخي";
+		default:
+			return "مكان";
+	}
+}
 
 export function getPlaceCategory(
 	category: string,

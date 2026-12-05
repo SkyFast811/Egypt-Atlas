@@ -52,7 +52,7 @@ function RouteStartLayer({ locations }: RouteStartLayerProps) {
 	const selectedPositions = routingContext?.[0] ?? [];
 	const setSelectedPositions = routingContext?.[1];
 	const [message, setMessage] = useState(
-		"Right-click the map to route to the nearest place. Right-click again to add stops.",
+		"انقر بزر الماوس الأيمن على الخريطة لتحديد أقرب مكان كمسار. انقر مرة أخرى لإضافة محطات.",
 	);
 
 	useEffect(() => {
@@ -62,7 +62,7 @@ function RouteStartLayer({ locations }: RouteStartLayerProps) {
 		const handleContextMenu = (event: MouseEvent) => {
 			event.preventDefault();
 			if (!setSelectedPositions) {
-				setMessage("Sign in to start a route from the map.");
+				setMessage("سجّل الدخول لبدء مسار من الخريطة.");
 				return;
 			}
 
@@ -74,7 +74,7 @@ function RouteStartLayer({ locations }: RouteStartLayerProps) {
 			const clickedCoordinates: [number, number] = [lngLat.lng, lngLat.lat];
 			const nearest = findNearestLocation(clickedCoordinates, locations);
 			if (!nearest) {
-				setMessage("No POIs or places are available to route to.");
+				setMessage("لا تتوفر أماكن أو معالم يمكن الوصول إليها.");
 				return;
 			}
 			const { location, distanceKm } = nearest;
@@ -86,12 +86,12 @@ function RouteStartLayer({ locations }: RouteStartLayerProps) {
 						stop.coordinates[1] === coordinates[1],
 				)
 			) {
-				setMessage(`${location.name} is already on your route.`);
+				setMessage(`${location.name} موجود بالفعل في مسارك.`);
 				return;
 			}
 			if (selectedPositions.length >= 10) {
 				setMessage(
-					"This trip has reached the 10-stop limit. Clear the trip to start another.",
+					"بلغت هذه الرحلة الحد الأقصى وهو 10 محطات. امسح الرحلة لبدء رحلة أخرى.",
 				);
 				return;
 			}
@@ -105,8 +105,8 @@ function RouteStartLayer({ locations }: RouteStartLayerProps) {
 			]);
 			setMessage(
 				nextStopNumber === 1
-					? `Route start set to ${location.name} (${distanceKm.toFixed(1)} km from click). Right-click again to add stops.`
-					: `Added stop ${nextStopNumber}: ${location.name} (${distanceKm.toFixed(1)} km from click). Right-click again to continue or move the finish.`,
+					? `تم تعيين نقطة البداية عند ${location.name} (${distanceKm.toFixed(1)} كم من النقطة المحددة). انقر بزر الماوس الأيمن مرة أخرى لإضافة محطات.`
+					: `تمت إضافة المحطة ${nextStopNumber}: ${location.name} (${distanceKm.toFixed(1)} كم من النقطة المحددة). انقر بزر الماوس الأيمن للمتابعة أو تغيير الوجهة.`,
 			);
 		};
 

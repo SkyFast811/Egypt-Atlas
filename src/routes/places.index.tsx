@@ -11,6 +11,7 @@ import {
 } from "#/components/ui/card";
 import { Input } from "#/components/ui/input";
 import type { PlaceMediaImage } from "#/lib/place-media";
+import { getPoiCategoryLabel } from "#/lib/place-categories";
 import { matchesPlaceName } from "#/lib/place-name-variations";
 import { ArabicPlaceName } from "#/lib/place-names";
 import { getEgyptPois } from "./-index.functions";
@@ -29,11 +30,11 @@ function PlaceImagePreview({
 	const source = storedImage?.source;
 
 	return (
-		<div className="relative flex h-44 items-center justify-center bg-white/[0.04] text-muted-foreground">
+		<div className="group relative flex h-44 items-center justify-center overflow-hidden bg-white/[0.04] text-muted-foreground">
 			{src ? (
 				<>
 					<img
-						className="h-full w-full object-cover"
+						className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
 						src={src}
 						alt={alt}
 						loading="lazy"
@@ -41,7 +42,7 @@ function PlaceImagePreview({
 					/>
 					{(credit || source) && (
 						<div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-black/65 px-2 py-1 text-[10px] text-white">
-							<span className="truncate">{credit || "Wikimedia Commons"}</span>
+							<span className="truncate">{credit || "ويكيميديا كومنز"}</span>
 							{source && (
 								<a
 									href={source}
@@ -50,7 +51,7 @@ function PlaceImagePreview({
 									className="shrink-0 underline underline-offset-2"
 									onClick={(event) => event.stopPropagation()}
 								>
-									Photo source
+									مصدر الصورة
 								</a>
 							)}
 						</div>
@@ -59,7 +60,7 @@ function PlaceImagePreview({
 			) : (
 				<div className="flex flex-col items-center gap-2 text-xs">
 					<ImageIcon className="size-8" />
-					<span>No stored photo available yet</span>
+					<span>لا توجد صورة محفوظة حتى الآن</span>
 				</div>
 			)}
 		</div>
@@ -100,17 +101,16 @@ function PlacesComponent() {
 			<div className="mb-6 flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
 				<div>
 					<p className="mb-2 text-xs font-semibold uppercase text-amber-400">
-						Field guide / Egypt
+						الدليل الميداني / مصر
 					</p>
 					<h1 className="text-3xl font-semibold tracking-normal">
-						Places to explore
+						أماكن للزيارة والاستكشاف
 					</h1>
 					<p className="mt-2 max-w-xl text-sm text-muted-foreground">
-						Browse landmarks and natural sites, with their history and visitor
-						notes in one place.
+						تصفح المعالم والمواقع الطبيعية مع تاريخها وإرشادات الزوار في مكان واحد.
 					</p>
 				</div>
-				<p className="text-sm text-muted-foreground">{pois.length} places</p>
+				<p className="text-sm text-muted-foreground">{pois.length} مكاناً</p>
 			</div>
 
 			<div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_15rem]">
@@ -119,37 +119,38 @@ function PlacesComponent() {
 					<Input
 						value={query}
 						onChange={(event) => setQuery(event.target.value)}
-						placeholder="Search places"
-						aria-label="Search places"
+						placeholder="البحث عن الأماكن"
+						aria-label="البحث عن الأماكن"
 						className="pl-10"
 					/>
 				</div>
 				<select
 					value={category}
 					onChange={(event) => setCategory(event.target.value)}
-					aria-label="Filter by category"
+					aria-label="تصفية حسب الفئة"
 					className="h-10 rounded-sm border border-input bg-background px-3 text-sm"
 				>
-					<option value="all">All categories</option>
+					<option value="all">جميع الفئات</option>
 					{categories.map((item) => (
 						<option key={item} value={item}>
-							{item}
+							{getPoiCategoryLabel(item)}
 						</option>
 					))}
 				</select>
 			</div>
 
 			{pois.length ? (
-				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{pois.map((poi) => (
+				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 duration-300">
+					{pois.map((poi, index) => (
 						<Card
 							key={poi.id}
-							className="overflow-hidden rounded-sm border-white/10 bg-white/[0.03] shadow-none transition-colors hover:border-amber-400/50"
+							style={{ animationDelay: `${Math.min(index * 35, 280)}ms` }}
+							className="group overflow-hidden rounded-sm border-white/10 bg-white/[0.03] shadow-none transition-colors hover:border-amber-400/50 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500 motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-1 motion-safe:hover:shadow-lg"
 						>
 							<PlaceImagePreview name={poi.name} storedImage={poi.images[0]} />
 							<CardHeader className="gap-3">
-								<Badge variant="secondary" className="w-fit capitalize">
-									{poi.category}
+								<Badge variant="secondary" className="w-fit">
+									{getPoiCategoryLabel(poi.category)}
 								</Badge>
 								<CardTitle className="text-lg">
 									<ArabicPlaceName
@@ -160,7 +161,7 @@ function PlacesComponent() {
 								<CardDescription className="line-clamp-3 min-h-15">
 									{poi.wikipediaSummary.trim() ||
 										poi.description.trim() ||
-										"No description is available for this place yet."}
+										"لا يتوفر وصف لهذا المكان حتى الآن."}
 								</CardDescription>
 							</CardHeader>
 							<CardContent>
@@ -169,7 +170,7 @@ function PlacesComponent() {
 									params={{ placeId: String(poi.id) }}
 									className="inline-flex items-center gap-2 text-sm font-medium text-amber-400 hover:text-amber-300"
 								>
-									Read place notes <ArrowRight className="size-4" />
+									اقرأ معلومات المكان <ArrowRight className="size-4" />
 								</Link>
 							</CardContent>
 						</Card>
@@ -177,7 +178,7 @@ function PlacesComponent() {
 				</div>
 			) : (
 				<p className="border border-dashed border-white/15 p-8 text-center text-sm text-muted-foreground">
-					No places match these filters.
+					لا توجد أماكن تطابق عوامل التصفية.
 				</p>
 			)}
 		</div>

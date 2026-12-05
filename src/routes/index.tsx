@@ -32,6 +32,7 @@ import {
 } from "#/components/ui/map";
 import { authClient } from "#/lib/auth-client";
 import type { PlaceCategory } from "#/lib/place-categories";
+import { getPoiCategoryLabel } from "#/lib/place-categories";
 import { matchesPlaceName } from "#/lib/place-name-variations";
 import { ArabicPlaceName } from "#/lib/place-names";
 import { PLACES_PAGE_SIZE, type Place } from "#/lib/place-types";
@@ -243,7 +244,9 @@ function RouteComponent() {
 			locations.push({
 				name:
 					place.name?.trim() ||
-					(place.city ? `${place.category} in ${place.city}` : place.category),
+					(place.city
+						? `${getPoiCategoryLabel(place.category)} في ${place.city}`
+						: getPoiCategoryLabel(place.category)),
 				coordinates: [longitude, latitude],
 			});
 		}
@@ -322,15 +325,15 @@ function RouteComponent() {
 						onRetry={() => void loadRemainingPlaces()}
 					/>
 
-					<MapGenCluster data={loaderData.centerEast} name="East" />
-					<MapGenCluster data={loaderData.centerWest} name="West" />
-					<MapGenCluster data={loaderData.northCenter} name="North" />
-					<MapGenCluster data={loaderData.southCenter} name="South" />
-					<MapGenCluster data={loaderData.northWest} name="North West" />
-					<MapGenCluster data={loaderData.northEast} name="North East" />
-					<MapGenCluster data={loaderData.southWest} name="South West" />
-					<MapGenCluster data={loaderData.southEast} name="South East" />
-					<MapGenCluster data={loaderData.centerCenter} name="Center" />
+					<MapGenCluster data={loaderData.centerEast} name="الشرق" />
+					<MapGenCluster data={loaderData.centerWest} name="غرب الوسط" />
+					<MapGenCluster data={loaderData.northCenter} name="الشمال الأوسط" />
+					<MapGenCluster data={loaderData.southCenter} name="الجنوب الأوسط" />
+					<MapGenCluster data={loaderData.northWest} name="الشمال الغربي" />
+					<MapGenCluster data={loaderData.northEast} name="الشمال الشرقي" />
+					<MapGenCluster data={loaderData.southWest} name="الجنوب الغربي" />
+					<MapGenCluster data={loaderData.southEast} name="الجنوب الشرقي" />
+					<MapGenCluster data={loaderData.centerCenter} name="الوسط" />
 					{selectedPositions.length >= 2 && (
 						<GenDataRoute
 							coordinates={selectedPositions.map((stop) => stop.coordinates)}
@@ -360,11 +363,10 @@ function RouteComponent() {
 						<Card className="my-3 border-amber-400/30">
 							<CardContent className="flex flex-col items-start justify-between gap-3 pt-6 sm:flex-row sm:items-center">
 								<p className="text-sm">
-									Sign in to plan and save multi-stop trips or track your
-									location.
+									سجّل الدخول لتخطيط رحلات متعددة المحطات وحفظها أو تتبع موقعك.
 								</p>
 								<Button asChild>
-									<Link to="/auth">Sign in or create an account</Link>
+									<Link to="/auth">تسجيل الدخول أو إنشاء حساب</Link>
 								</Button>
 							</CardContent>
 						</Card>
@@ -373,15 +375,15 @@ function RouteComponent() {
 			</RoutingContext.Provider>
 			<section
 				className="mx-auto mt-3 w-full max-w-3xl"
-				aria-label="Search places"
+				aria-label="البحث عن الأماكن"
 			>
 				<div className="relative">
 					<Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
 					<Input
 						value={searchText}
 						onChange={(event) => setSearchText(event.target.value)}
-						placeholder="Search Egypt’s places and landmarks"
-						aria-label="Search Egypt’s places and landmarks"
+						placeholder="ابحث في أماكن مصر ومعالمها"
+						aria-label="ابحث في أماكن مصر ومعالمها"
 						className="h-11 bg-background pl-10 pr-11"
 					/>
 					{searchText && (
@@ -389,7 +391,7 @@ function RouteComponent() {
 							type="button"
 							variant="ghost"
 							size="icon-sm"
-							aria-label="Clear search"
+							aria-label="مسح البحث"
 							className="absolute top-1/2 right-1 -translate-y-1/2"
 							onClick={() => setSearchText("")}
 						>
@@ -398,13 +400,13 @@ function RouteComponent() {
 					)}
 				</div>
 				{deferredSearchText.trim() && (
-					<div className="mt-1 max-h-80 overflow-y-auto rounded-md border bg-background shadow-lg">
+					<div className="mt-1 max-h-80 overflow-y-auto rounded-md border bg-background shadow-lg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-200">
 						{searchResults.length > 0 ? (
 							searchResults.map((poi) => (
 								<button
 									key={poi.id}
 									type="button"
-									className="flex w-full items-center gap-3 border-b p-2 text-left last:border-b-0 hover:bg-accent"
+									className="flex w-full items-center gap-3 border-b p-2 text-left last:border-b-0 transition-colors duration-150 hover:bg-accent motion-safe:hover:translate-x-0.5"
 									onClick={() => selectSearchResult(poi)}
 								>
 									{poi.images[0] ? (
@@ -427,12 +429,12 @@ function RouteComponent() {
 											/>
 										</span>
 										<span className="text-muted-foreground block truncate text-xs capitalize">
-											{poi.category}
+											{getPoiCategoryLabel(poi.category)}
 										</span>
 										<span className="text-muted-foreground block truncate text-xs">
 											{poi.images.length > 0
-												? `${poi.images.length} image${poi.images.length === 1 ? "" : "s"}`
-												: "No stored photos"}
+												? `${poi.images.length} صورة`
+												: "لا توجد صور محفوظة"}
 										</span>
 									</span>
 									<div
@@ -444,7 +446,7 @@ function RouteComponent() {
 							))
 						) : (
 							<p className="text-muted-foreground p-3 text-sm">
-								No matching places.
+								لا توجد أماكن مطابقة.
 							</p>
 						)}
 					</div>
@@ -534,7 +536,7 @@ function SearchResultHighlight({
 					)}
 					<motion.div
 						role="img"
-						aria-label={`Search result: ${place.name}`}
+						aria-label={`نتيجة البحث: ${place.arabicName || "مكان"}`}
 						className={`relative z-10 rounded-full border-2 border-white p-2.5 text-white shadow-lg ${turnStyle(place.category)}`}
 						initial={prefersReducedMotion ? false : { scale: 0, y: 12 }}
 						animate={
@@ -559,9 +561,17 @@ function SearchResultHighlight({
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: prefersReducedMotion ? 0 : 0.15 }}
 					>
-						{place.name}
+						<ArabicPlaceName
+							name={place.name}
+							arabicName={place.arabicName}
+						/>
 					</motion.span>
-					<MarkerTooltip>{place.name}</MarkerTooltip>
+					<MarkerTooltip>
+						<ArabicPlaceName
+							name={place.name}
+							arabicName={place.arabicName}
+						/>
+					</MarkerTooltip>
 					<MarkerPopup
 						closeButton
 						maxWidth="280px"
@@ -576,7 +586,7 @@ function SearchResultHighlight({
 									/>
 								</h3>
 								<p className="text-muted-foreground capitalize">
-									{place.category}
+									{getPoiCategoryLabel(place.category)}
 								</p>
 							</div>
 							{place.images[0] && (
@@ -605,7 +615,7 @@ function SearchResultHighlight({
 								className="inline-flex text-sm font-medium text-amber-400 hover:text-amber-300"
 								onClick={(event) => event.stopPropagation()}
 							>
-								View place details
+								عرض تفاصيل المكان
 							</Link>
 						</div>
 					</MarkerPopup>
@@ -616,9 +626,9 @@ function SearchResultHighlight({
 }
 
 const mapKeyItems = [
-	{ category: "historic human made", label: "Historic site" },
-	{ category: "modern human made", label: "Modern place" },
-	{ category: "natural", label: "Natural feature" },
+	{ category: "historic human made", label: "موقع تاريخي" },
+	{ category: "modern human made", label: "مكان حديث" },
+	{ category: "natural", label: "معلم طبيعي" },
 ] as const;
 
 function MapKeyModal() {
@@ -639,7 +649,7 @@ function MapKeyModal() {
 				onClick={() => setIsOpen(true)}
 			>
 				<Layers2 className="size-4" />
-				Map key
+				مفتاح الخريطة
 			</Button>
 			<dialog
 				ref={dialogRef}
@@ -650,17 +660,17 @@ function MapKeyModal() {
 				<div className="flex items-start justify-between gap-4 border-b p-5">
 					<div>
 						<h2 id="map-key-title" className="text-lg font-semibold">
-							Map key
+							مفتاح الخريطة
 						</h2>
 						<p className="text-muted-foreground mt-1 text-sm">
-							What the map markers and route line represent.
+							معنى علامات الخريطة ومسار الرحلة.
 						</p>
 					</div>
 					<Button
 						type="button"
 						variant="ghost"
 						size="icon-sm"
-						aria-label="Close map key"
+						aria-label="إغلاق مفتاح الخريطة"
 						onClick={() => dialogRef.current?.close()}
 					>
 						<X />
@@ -682,12 +692,10 @@ function MapKeyModal() {
 							<span className="h-1 w-6 rounded-full bg-blue-500" />
 							<MapPin className="absolute size-4 fill-blue-600 text-white" />
 						</span>
-						<span className="text-sm">Your planned route and stops</span>
+						<span className="text-sm">مسارك المخطط والمحطات المحددة</span>
 					</div>
 					<p className="text-muted-foreground border-t pt-3 text-xs leading-relaxed">
-						Right-click the map to set a route start, then right-click again to
-						add stops and move the finish. Clicking places only opens their
-						details.
+						انقر بزر الماوس الأيمن على الخريطة لتحديد نقطة البداية، ثم انقر مرة أخرى لإضافة المحطات وتغيير الوجهة. النقر على الأماكن يعرض تفاصيلها فقط.
 					</p>
 				</div>
 			</dialog>

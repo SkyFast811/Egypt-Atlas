@@ -41,10 +41,12 @@ export default function BetterAuthHeader() {
 						try {
 							const result = await authClient.signOut();
 							if (result.error) {
-								setError(result.error.message || "Unable to log out.");
+								console.error("Sign out failed.", result.error);
+								setError("تعذر تسجيل الخروج. حاول مرة أخرى.");
 							}
-						} catch {
-							setError("Unable to log out. Please try again.");
+						} catch (signOutError) {
+							console.error("Sign out request failed.", signOutError);
+							setError("تعذّر تسجيل الخروج. يرجى المحاولة مرة أخرى.");
 						} finally {
 							setIsSigningOut(false);
 						}
@@ -52,7 +54,7 @@ export default function BetterAuthHeader() {
 					disabled={isSigningOut}
 					className="flex-1 h-9 px-4 text-sm font-medium bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-50 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
 				>
-					{isSigningOut ? "Logging out..." : "Log out"}
+					{isSigningOut ? "جارٍ تسجيل الخروج..." : "تسجيل الخروج"}
 				</button>
 				{error && (
 					<span role="alert" className="text-xs text-red-500">
@@ -68,7 +70,7 @@ export default function BetterAuthHeader() {
 			to="/auth"
 			className="rounded-sm border border-white/20 px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white"
 		>
-			Sign in
+			تسجيل الدخول
 		</Link>
 	);
 }

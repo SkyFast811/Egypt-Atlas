@@ -1,43 +1,65 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { Pool } from "pg";
-import { findPlaceImages } from "../src/lib/place-media.ts";
+import { findPoiImages } from "./enrich-egypt-pois.ts";
+import type { PlaceMediaImage } from "../src/lib/place-media.ts";
 
 type PoiRow = {
 	id: number;
 	name: string;
 	alternate_names: string[];
-	images: {
-		url: string;
-		alt: string;
-		source?: string;
-		credit?: string;
-	}[];
+	images: PlaceMediaImage[];
 };
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-	throw new Error("DATABASE_URL must be set before enriching POI images");
+export function getPoiImageAdditions(
+	existing: PlaceMediaImage[],
+	matches: PlaceMediaImage[],
+	limit: number,
+) {
+	if (limit <= 0) return [];
+
+	const seen = new Set(existing.map((image) => image.source ?? image.url));
+	return matches
+		.filter((image) => {
+			const key = image.source ?? image.url;
+			if (!image.url || !image.source || seen.has(key)) return false;
+			seen.add(key);
+			return true;
+		})
+		.slice(0, limit);
 }
 
-const pool = new Pool({ connectionString: databaseUrl });
 const concurrency = 2;
 const progressInterval = 25;
 
 async function main() {
+	const databaseUrl = process.env.DATABASE_URL;
+	if (!databaseUrl) {
+		throw new Error("DATABASE_URL must be set before enriching POI images");
+	}
+
+	const pool = new Pool({ connectionString: databaseUrl });
+	try {
+		await enrichPois(pool);
+	} finally {
+		await pool.end();
+	}
+}
+
+async function enrichPois(pool: Pool) {
 	const { rows: pois } = await pool.query<PoiRow>(
 		`SELECT id, name, alternate_names, images
 		FROM egypt_pois
 		ORDER BY id`,
 	);
-	const total = pois.length;
-	const required = Math.ceil(total * 0.8);
 	let completed = 0;
 	let updated = 0;
 	let failed = 0;
-	let covered = pois.filter((poi) => poi.images.length >= 2).length;
+	let noImageMatches = 0;
 	let cursor = 0;
 
 	const enrichNext = async () => {
-		while (cursor < pois.length && covered < required) {
+		while (cursor < pois.length) {
 			const poi = pois[cursor++];
 			if (poi.images.length >= 2) {
 				completed++;
@@ -46,22 +68,18 @@ async function main() {
 
 			try {
 				const missing = 2 - poi.images.length;
-				const matches = await findPlaceImages(
+				const matches = await findPoiImages(
 					poi.name,
 					missing,
 					poi.alternate_names ?? [],
 				);
-				const seen = new Set(
-					poi.images.map((image) => image.source ?? image.url),
+				const additions = getPoiImageAdditions(
+					poi.images,
+					matches,
+					missing,
 				);
-				const additions = matches.filter((image) => {
-					const key = image.source ?? image.url;
-					if (!image.url || !image.source || seen.has(key)) return false;
-					seen.add(key);
-					return true;
-				});
 
-				if (additions.length >= missing) {
+				if (additions.length > 0) {
 					await pool.query(
 						`UPDATE egypt_pois
 						SET images = $1::jsonb
@@ -69,12 +87,13 @@ async function main() {
 						[JSON.stringify([...poi.images, ...additions]), poi.id],
 					);
 					updated++;
-					covered++;
+				} else {
+					noImageMatches++;
 				}
 			} catch (error) {
 				failed++;
 				console.error(
-					`Image lookup failed for "${poi.name}":`,
+					`Image enrichment failed for "${poi.name}":`,
 					error instanceof Error ? error.message : error,
 				);
 			}
@@ -82,11 +101,10 @@ async function main() {
 			completed++;
 			if (
 				completed % progressInterval === 0 ||
-				completed === pois.length ||
-				covered >= required
+				completed === pois.length
 			) {
 				console.log(
-					`Processed ${completed}/${pois.length}; updated ${updated}; lookup errors ${failed}.`,
+					`Processed ${completed}/${pois.length}; updated ${updated}; no image matches ${noImageMatches}; lookup errors ${failed}.`,
 				);
 			}
 		}
@@ -98,28 +116,32 @@ async function main() {
 
 	const { rows } = await pool.query<{
 		total: string;
+		with_images: string;
 		with_two_images: string;
 	}>(
 		`SELECT count(*) AS total,
+			count(*) FILTER (WHERE jsonb_array_length(images) >= 1) AS with_images,
 			count(*) FILTER (WHERE jsonb_array_length(images) >= 2) AS with_two_images
 		FROM egypt_pois`,
 	);
 	const finalTotal = Number(rows[0].total);
+	const withImages = Number(rows[0].with_images);
 	const finalCovered = Number(rows[0].with_two_images);
-	const finalRequired = Math.ceil(finalTotal * 0.8);
 	console.log(
-		`Final image coverage: ${finalCovered}/${finalTotal} POIs have at least two credited images; ${finalRequired} required (80%).`,
+		`Final image coverage: ${withImages}/${finalTotal} POIs have at least one credited image; ${finalCovered}/${finalTotal} have at least two. No image matches: ${noImageMatches}; lookup errors: ${failed}.`,
 	);
 
-	if (finalCovered < finalRequired) {
+	const missingImages = finalTotal - withImages;
+	if (missingImages > 0 || failed > 0) {
 		throw new Error(
-			`Image coverage is below the 80% target. ${finalTotal - finalCovered} POIs still need two images.`,
+			`Image enrichment incomplete: ${missingImages} POIs have no credited image; ${failed} lookups failed.`,
 		);
 	}
 }
 
-try {
+if (
+	process.argv[1] &&
+	import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
 	await main();
-} finally {
-	await pool.end();
 }

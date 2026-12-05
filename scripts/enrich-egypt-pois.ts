@@ -121,6 +121,15 @@ function termsFor(value: string) {
 		.filter((term) => term.length > 2 && !ignoredTerms.has(term));
 }
 
+export function getPoiImageSearchNames(
+	name: string,
+	alternateNames: string[] = [],
+) {
+	return [...new Set([name, ...alternateNames].map((item) => item.trim()))]
+		.filter(Boolean)
+		.slice(0, 4);
+}
+
 export function scoreNameMatch(values: string[], candidates: string[]) {
 	const valueTerms = new Set(values.flatMap(termsFor));
 	return candidates
@@ -195,9 +204,7 @@ async function findCommonsImages(
 	alternateNames: string[] = [],
 ): Promise<PlaceMediaImage[]> {
 	if (limit <= 0) return [];
-	const candidates = [...new Set([name, ...alternateNames].map((item) => item.trim()))]
-		.filter(Boolean)
-		.slice(0, 4);
+	const candidates = getPoiImageSearchNames(name, alternateNames);
 	const images: PlaceMediaImage[] = [];
 	const seen = new Set<string>();
 
@@ -344,37 +351,56 @@ async function findOpenverseImages(
 	alternateNames: string[],
 ): Promise<PlaceMediaImage[]> {
 	if (limit <= 0 || openverseUnavailable) return [];
-	const params = new URLSearchParams({
-		q: name,
-		page_size: "20",
-		license_type: "all",
-		mature: "false",
-	});
-	const result = await fetchOpenverseSearch(`${OPENVERSE_API_URL}?${params}`);
-	if (!result) return [];
-	return (result.results ?? [])
-		.map((image) => mapOpenverseImage(image, name, alternateNames))
-		.filter((image): image is PlaceMediaImage => image !== null)
-		.slice(0, limit);
+	const images: PlaceMediaImage[] = [];
+	const seen = new Set<string>();
+
+	for (const searchName of getPoiImageSearchNames(name, alternateNames)) {
+		const params = new URLSearchParams({
+			q: searchName,
+			page_size: "20",
+			license_type: "all",
+			mature: "false",
+		});
+		const result = await fetchOpenverseSearch(
+			`${OPENVERSE_API_URL}?${params}`,
+		);
+		if (!result) return images;
+
+		for (const candidate of result.results ?? []) {
+			const image = mapOpenverseImage(candidate, name, alternateNames);
+			if (!image) continue;
+			const key = image.source ?? image.url;
+			if (seen.has(key)) continue;
+			seen.add(key);
+			images.push(image);
+			if (images.length >= limit) return images;
+		}
+	}
+
+	return images;
 }
 
-async function findPoiImages(poi: PoiRow, limit: number) {
+export async function findPoiImages(
+	name: string,
+	limit: number,
+	alternateNames: string[] = [],
+) {
 	const commonsImages = await findCommonsImages(
-		poi.name,
+		name,
 		limit,
-		poi.alternateNames,
+		alternateNames,
 	);
 	if (commonsImages.length >= limit) return commonsImages;
 	try {
 		const openverseImages = await findOpenverseImages(
-			poi.name,
+			name,
 			limit - commonsImages.length,
-			poi.alternateNames,
+			alternateNames,
 		);
 		return [...commonsImages, ...openverseImages];
 	} catch (error) {
 		console.warn(
-			`Openverse lookup failed for "${poi.name}"; keeping other image results:`,
+			`Openverse lookup failed for "${name}"; keeping other image results:`,
 			error instanceof Error ? error.message : error,
 		);
 		return commonsImages;
@@ -411,7 +437,11 @@ export async function enrichPoi(poi: PoiRow): Promise<Enrichment> {
 				),
 		poi.images.length >= IMAGE_LIMIT
 			? Promise.resolve([])
-			: findPoiImages(poi, IMAGE_LIMIT - poi.images.length),
+			: findPoiImages(
+					poi.name,
+					IMAGE_LIMIT - poi.images.length,
+					poi.alternateNames,
+				),
 	]);
 
 	return { information, images };

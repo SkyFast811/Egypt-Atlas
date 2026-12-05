@@ -16,7 +16,7 @@ const TripStopSchema = z.object({
 				longitude <= 180 &&
 				latitude >= -90 &&
 				latitude <= 90,
-			"Stop coordinates are out of range",
+			"إحداثيات المحطة خارج النطاق",
 		),
 });
 
@@ -28,7 +28,7 @@ const TripInputSchema = z.object({
 async function requireUserId() {
 	const session = await auth.api.getSession({ headers: getRequestHeaders() });
 	if (!session) {
-		throw new Error("Sign in to access your trips.");
+		throw new Error("سجّل الدخول للوصول إلى رحلاتك.");
 	}
 
 	return session.user.id;
@@ -64,7 +64,7 @@ export const saveTrip = createServerFn({ method: "POST" })
 			})
 			.returning({ id: trips.id });
 		if (!trip) {
-			throw new Error("The trip could not be saved.");
+			throw new Error("تعذّر حفظ الرحلة.");
 		}
 		return trip;
 	});
@@ -79,7 +79,7 @@ export const deleteTrip = createServerFn({ method: "POST" })
 			.returning({ id: trips.id });
 		if (deleted.length === 0) {
 			throw new Error(
-				"Trip not found or you do not have permission to delete it.",
+				"الرحلة غير موجودة أو ليس لديك إذن بحذفها.",
 			);
 		}
 		return { success: true };

@@ -33,10 +33,10 @@ function ReturnButtonLayer() {
 				<Button
 					onClick={handleClick}
 					variant="secondary"
-					className="fixed top-20 left-3 z-20"
+					className="fixed top-20 left-3 z-20 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 duration-200"
 				>
 					<RotateCw className="w-4 h-4 mr-2" />
-					Return
+					العودة إلى عرض مصر
 				</Button>
 			)}
 		</>

@@ -210,19 +210,19 @@ WHERE NOT EXISTS (
 UPDATE "egypt_pois"
 SET
   "description" = CASE WHEN "description" = '' THEN
-    format('%s is a %s place to explore in Egypt. Set aside time for the surrounding landscape and local context as well as the main attraction; access, services, and conditions can vary by season, so check current guidance before setting out.', "name",
-      CASE "category" WHEN 'natural' THEN 'natural' WHEN 'historic human made' THEN 'historic' ELSE 'modern' END)
+    format('يعد %s من %s في مصر التي تستحق الاستكشاف. خصص وقتاً للمشهد المحيط والسياق المحلي إلى جانب المعلم الرئيسي؛ وقد تختلف وسائل الوصول والخدمات والأحوال حسب الموسم، لذا تحقق من التعليمات الحالية قبل الانطلاق.', "name",
+      CASE "category" WHEN 'natural' THEN 'المعالم الطبيعية' WHEN 'historic human made' THEN 'المواقع التاريخية' ELSE 'المعالم الحديثة' END)
     ELSE "description" END,
   "info_tips" = CASE WHEN jsonb_array_length("info_tips") = 0 THEN jsonb_build_array(
-    'Check current opening times, ticket rules, and access conditions with an official or local source before traveling.',
-    'Bring water, sun protection, and comfortable footwear; shade and visitor facilities vary widely between sites.',
-    'Respect conservation boundaries and local customs, and ask before photographing people or restricted areas.') ELSE "info_tips" END,
+    'تحقق من مواعيد الزيارة الحالية وقواعد التذاكر وشروط الوصول لدى جهة رسمية أو مصدر محلي قبل السفر.',
+    'احمل الماء وواقي الشمس واحذية مريحة؛ فظلال الأماكن ومرافق الزوار تختلف من موقع إلى آخر.',
+    'احترم حدود الحماية والعادات المحلية، واسأل قبل تصوير الأشخاص أو المناطق المقيدة.') ELSE "info_tips" END,
   "history_notes" = CASE WHEN "history_notes" = '' THEN
-    format('For %s, use on-site interpretation, a museum source, or a licensed local guide to connect the place to its specific period. Egypt’s heritage spans many centuries and cultures, so dates and stories should be tied to evidence for this particular site rather than assumed from its setting.', "name")
+    format('لزيارة %s، استخدم الإرشاد المتاح بالموقع أو مصدرًا متحفياً أو مرشدًا محليًا مرخصًا لربط المكان بفترته التاريخية المحددة. تراث مصر يمتد عبر قرون وثقافات عديدة، لذلك يجب أن ترتبط التواريخ والقصص بالأدلة الخاصة بهذا الموقع تحديداً.', "name")
     ELSE "history_notes" END,
   "fun_activities" = CASE WHEN jsonb_array_length("fun_activities") = 0 THEN jsonb_build_array(
-    'Take a slow observation walk and note architectural or landscape details that are easy to miss at first glance.',
-    'Make a short photo or sketch journal while staying on marked paths and following site rules.',
-    'Pair the visit with a nearby museum, market, or local food stop to understand the area from another angle.') ELSE "fun_activities" END
+    'قم بجولة هادئة للمشاهدة ولاحظ التفاصيل المعمارية أو الطبيعية التي قد يغفل عنها الزائر أولاً.',
+    'أنشئ مذكرات مصورة أو رسما موجزا مع الالتزام بالمسارات المعلنة وقواعد الموقع.',
+    'اربط الزيارة بمتحف قريب أو سوق أو مطعم يقدّم طعاماً محليا لفهم المنطقة من زاوية أخرى.') ELSE "fun_activities" END
 WHERE "description" = '' OR jsonb_array_length("info_tips") = 0
    OR "history_notes" = '' OR jsonb_array_length("fun_activities") = 0;

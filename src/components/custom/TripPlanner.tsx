@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, MapPin, Route, Trash2 } from "lucide-react";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ArabicPlaceName } from "#/lib/place-names";
 import { RoutingContext } from "#/lib/routing-context";
 import { deleteTrip, getSavedTrips, saveTrip } from "#/lib/trips.functions";
@@ -41,6 +41,24 @@ function TripPlanner() {
 		},
 	});
 
+	useEffect(() => {
+		if (saveMutation.error) {
+			console.error("Could not save trip.", saveMutation.error);
+		}
+	}, [saveMutation.error]);
+
+	useEffect(() => {
+		if (deleteMutation.error) {
+			console.error("Could not delete trip.", deleteMutation.error);
+		}
+	}, [deleteMutation.error]);
+
+	useEffect(() => {
+		if (savedTrips.error) {
+			console.error("Could not load saved trips.", savedTrips.error);
+		}
+	}, [savedTrips.error]);
+
 	const reorderStop = (index: number, offset: -1 | 1) => {
 		const nextIndex = index + offset;
 		if (
@@ -61,15 +79,14 @@ function TripPlanner() {
 	};
 
 	return (
-		<Card className="mb-3">
+		<Card className="mb-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 duration-300">
 			<CardHeader className="gap-1">
 				<CardTitle className="flex items-center gap-2">
 					<Route className="size-4" />
-					Plan a trip
+					خطط لرحلة
 				</CardTitle>
 				<CardDescription>
-					Right-click the map to route to the nearest place and add stops. Up to
-					10 stops; the last stop is the finish.
+					انقر بزر الماوس الأيمن على الخريطة لتوجيهك إلى أقرب مكان وإضافة محطات. حتى 10 محطات؛ المحطة الأخيرة هي الوجهة.
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">
@@ -83,7 +100,7 @@ function TripPlanner() {
 								<MapPin className="text-muted-foreground size-4 shrink-0" />
 								<span className="min-w-0 flex-1 truncate text-sm">
 									<span className="text-muted-foreground mr-1">
-										{index === 0 ? "Start:" : `Stop ${index}:`}
+										{index === 0 ? "البداية:" : `محطة ${index}:`}
 									</span>
 									<ArabicPlaceName name={stop.name} />
 								</span>
@@ -91,7 +108,7 @@ function TripPlanner() {
 									type="button"
 									variant="ghost"
 									size="icon-xs"
-									aria-label={`Move ${stop.name} up`}
+									aria-label={`نقل ${stop.name} إلى الأعلى`}
 									disabled={index === 0}
 									onClick={() => reorderStop(index, -1)}
 								>
@@ -101,7 +118,7 @@ function TripPlanner() {
 									type="button"
 									variant="ghost"
 									size="icon-xs"
-									aria-label={`Move ${stop.name} down`}
+									aria-label={`نقل ${stop.name} إلى الأسفل`}
 									disabled={index === selectedPositions.length - 1}
 									onClick={() => reorderStop(index, 1)}
 								>
@@ -111,7 +128,7 @@ function TripPlanner() {
 									type="button"
 									variant="ghost"
 									size="icon-xs"
-									aria-label={`Remove ${stop.name}`}
+									aria-label={`إزالة ${stop.name}`}
 									onClick={() =>
 										setSelectedPositions?.((current) =>
 											current.filter(
@@ -127,13 +144,13 @@ function TripPlanner() {
 					</ol>
 				) : (
 					<p className="text-muted-foreground text-sm">
-						Right-click the map to add the nearest place to your trip.
+						انقر بزر الماوس الأيمن على الخريطة لإضافة أقرب مكان إلى رحلتك.
 					</p>
 				)}
 
 				{selectedPositions.length >= 10 && (
 					<p className="text-muted-foreground text-xs">
-						This trip has reached the 10-stop limit.
+						بلغت هذه الرحلة الحد الأقصى وهو 10 محطات.
 					</p>
 				)}
 
@@ -144,13 +161,13 @@ function TripPlanner() {
 						disabled={selectedPositions.length === 0}
 						onClick={() => setSelectedPositions?.([])}
 					>
-						Clear trip
+						مسح الرحلة
 					</Button>
 					<Input
 						value={tripName}
 						onChange={(event) => setTripName(event.target.value)}
-						placeholder="Name this trip"
-						aria-label="Name this trip"
+						placeholder="اسم هذه الرحلة"
+						aria-label="اسم هذه الرحلة"
 						maxLength={100}
 					/>
 					<Button
@@ -162,30 +179,30 @@ function TripPlanner() {
 						}
 						onClick={() => saveMutation.mutate()}
 					>
-						{saveMutation.isPending ? "Saving..." : "Save trip"}
+						{saveMutation.isPending ? "جارٍ الحفظ..." : "حفظ الرحلة"}
 					</Button>
 				</div>
 
 				{saveMutation.error && (
 					<p role="alert" className="text-destructive text-sm">
-						{saveMutation.error.message}
+						تعذر حفظ الرحلة. حاول مرة أخرى.
 					</p>
 				)}
 				{deleteMutation.error && (
 					<p role="alert" className="text-destructive text-sm">
-						{deleteMutation.error.message}
+						تعذر حذف الرحلة. حاول مرة أخرى.
 					</p>
 				)}
 				{savedTrips.error && (
 					<p role="alert" className="text-destructive text-sm">
-						{savedTrips.error.message}
+						تعذر تحميل الرحلات المحفوظة. حاول مرة أخرى.
 					</p>
 				)}
 
 				<div className="space-y-2 border-t pt-3">
-					<h3 className="text-sm font-semibold">Your saved trips</h3>
+					<h3 className="text-sm font-semibold">رحلاتك المحفوظة</h3>
 					{savedTrips.isPending ? (
-						<p className="text-muted-foreground text-sm">Loading trips...</p>
+						<p className="text-muted-foreground text-sm">جارٍ تحميل الرحلات...</p>
 					) : savedTrips.data?.length ? (
 						<ul className="space-y-2">
 							{savedTrips.data.map((trip) => (
@@ -200,14 +217,14 @@ function TripPlanner() {
 									>
 										{trip.name}
 										<span className="text-muted-foreground ml-2 text-xs">
-											{trip.stops.length} stops
+											{trip.stops.length} محطات
 										</span>
 									</button>
 									<Button
 										type="button"
 										variant="ghost"
 										size="icon-xs"
-										aria-label={`Delete trip ${trip.name}`}
+										aria-label={`حذف رحلة ${trip.name}`}
 										disabled={deleteMutation.isPending}
 										onClick={() => deleteMutation.mutate(trip.id)}
 									>
@@ -218,7 +235,7 @@ function TripPlanner() {
 						</ul>
 					) : (
 						<p className="text-muted-foreground text-sm">
-							You haven’t saved any trips yet.
+							لم تحفظ أي رحلات حتى الآن.
 						</p>
 					)}
 				</div>

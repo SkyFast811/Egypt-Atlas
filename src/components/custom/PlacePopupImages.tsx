@@ -48,8 +48,8 @@ function PlacePopupImages({
 			<p className="text-muted-foreground flex items-center gap-2 text-xs">
 				<ImageIcon className="size-3.5 shrink-0" />
 				{imageQuery.error
-					? "Photos could not be loaded."
-					: "No verified photos found yet."}
+					? "تعذّر تحميل الصور."
+					: "لم يتم العثور على صور موثّقة حتى الآن."}
 			</p>
 		);
 	}
@@ -71,11 +71,11 @@ function PlacePopupImages({
 								href={image.source}
 								target="_blank"
 								rel="noreferrer"
-								aria-label={`Image source for ${image.alt}`}
+								aria-label={`مصدر صورة ${image.alt}`}
 								className="inline-flex shrink-0 items-center gap-1 hover:text-foreground"
 								onClick={(event) => event.stopPropagation()}
 							>
-								Source <ExternalLink className="size-3" />
+								المصدر <ExternalLink className="size-3" />
 							</a>
 						)}
 					</figcaption>

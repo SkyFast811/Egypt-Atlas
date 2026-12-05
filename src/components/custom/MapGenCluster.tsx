@@ -8,6 +8,7 @@ import PlacePopupImages from "#/components/custom/PlacePopupImages";
 import type { PlaceMediaImage } from "#/lib/place-media";
 import { ArabicPlaceName } from "#/lib/place-names";
 import { turnIcon, turnStyle } from "#/utils";
+import { getPoiCategoryLabel } from "#/lib/place-categories";
 import {
 	MapMarker,
 	MarkerContent,
@@ -172,8 +173,8 @@ function MapGenCluster({ data, name }: MapGenClusterProps) {
 												arabicName={item.arabicName}
 											/>
 										</h3>
-										<p className="text-muted-foreground capitalize">
-											{item.category}
+										<p className="text-muted-foreground">
+											{getPoiCategoryLabel(item.category)}
 										</p>
 									</div>
 									{item.id !== undefined && (
@@ -194,7 +195,7 @@ function MapGenCluster({ data, name }: MapGenClusterProps) {
 											className="inline-flex text-sm font-medium text-amber-400 hover:text-amber-300"
 											onClick={(event) => event.stopPropagation()}
 										>
-											View place details
+											عرض تفاصيل المكان
 										</Link>
 									)}
 								</div>

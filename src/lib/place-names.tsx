@@ -161,13 +161,10 @@ export function ArabicPlaceName({
 			: storedArabicName || "لا يتوفر اسم عربي موثّق";
 	return (
 		<span className="inline-flex flex-col leading-tight" dir="auto">
-			<span lang="en" dir="auto" className="font-medium">
-				{name}
-			</span>
 			<span
 				lang="ar"
 				dir="rtl"
-				className="text-xs font-normal text-muted-foreground"
+				className="font-medium"
 			>
 				{arabicName}
 			</span>

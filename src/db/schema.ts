@@ -126,7 +126,7 @@ export const egyptPois = pgTable("egypt_pois", {
 		.default([]),
 	bestVisitSeason: text("best_visit_season")
 		.notNull()
-		.default("October to April"),
+		.default("من أكتوبر إلى أبريل"),
 });
 
 export const places = pgTable("places", {

@@ -18,6 +18,7 @@
     "db:enrich-images": "tsx scripts/enrich-poi-images.ts",
     "db:enrich-egypt-pois": "tsx scripts/enrich-egypt-pois.ts",
     "db:maintain-egypt-pois": "tsx scripts/maintain-egypt-pois.ts",
+    "db:localize-egypt-pois": "tsx scripts/localize-egypt-pois.ts",
     "db:enrich-places": "tsx scripts/enrich-osm-places.ts",
     "db:import-osm-places": "tsx scripts/import-osm-places.ts",
     "db:migrate": "drizzle-kit migrate",

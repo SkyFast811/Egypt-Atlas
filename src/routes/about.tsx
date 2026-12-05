@@ -5,5 +5,5 @@ export const Route = createFileRoute("/about")({
 });
 
 function RouteComponent() {
-	return <div>Hello "/"!</div>;
+	return <div>مرحباً بكم في «/»!</div>;
 }

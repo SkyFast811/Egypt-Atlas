@@ -65,11 +65,11 @@ async function createMapRoute(input: [number, number][], signal: AbortSignal) {
 		{ signal },
 	);
 
-	if (!response.ok) throw new Error("Failed to fetch route");
+	if (!response.ok) throw new Error("تعذر الاتصال بخدمة إنشاء المسار.");
 
 	const route = (await response.json()) as OsrmGeoJsonResponse;
 	if (route.code !== "Ok" || !route.routes[0]?.geometry.coordinates.length) {
-		throw new Error("No drivable route was found between these points");
+		throw new Error("لم يُعثر على مسار صالح للقيادة بين هذه النقاط.");
 	}
 
 	return route;
@@ -139,6 +139,24 @@ function isPlaceNearRoute(
 	return false;
 }
 
+function translateModifier(modifier: string): string {
+	if (!modifier.trim()) return "";
+	const direction = modifier.trim().toLowerCase();
+	const translations: Record<string, string> = {
+		left: " إلى اليسار",
+		right: " إلى اليمين",
+		"slight left": " بانحراف بسيط إلى اليسار",
+		"slight right": " بانحراف بسيط إلى اليمين",
+		"sharp left": " بانعطاف حاد إلى اليسار",
+		"sharp right": " بانعطاف حاد إلى اليمين",
+		sharp: " بشدة",
+		slight: " بانحراف بسيط",
+		straight: " إلى الأمام",
+		uturn: " للخلف",
+	};
+	return translations[direction] ?? " إلى الأمام";
+}
+
 function getStepInstruction(
 	step: OsrmGeoJsonResponse["routes"][number]["legs"][number]["steps"][number],
 ) {
@@ -146,34 +164,35 @@ function getStepInstruction(
 	const direction = modifier ? ` ${modifier}` : "";
 	switch (type) {
 		case "depart":
-			return "Start your route";
+			return "ابدأ مسارك";
 		case "arrive":
-			return "Arrive at your destination";
+			return "الوصول إلى وجهتك";
 		case "turn":
-			return `Turn${direction}`;
+			return `انعطف${translateModifier(direction)}`;
 		case "new name":
 		case "continue":
-			return `Continue${direction}`;
+			return `تابع${translateModifier(direction)}`;
 		case "merge":
-			return `Merge${direction}`;
+			return `اندمج${translateModifier(direction)}`;
 		case "fork":
-			return `Keep${direction}`;
+			return `تابع إلى${translateModifier(direction)}`;
 		case "end of road":
-			return `At the end of the road, turn${direction}`;
+			return `عند نهاية الطريق، انعطف${translateModifier(direction)}`;
 		case "on ramp":
-			return `Take the ramp${direction}`;
+			return `اسلك المنحدر${translateModifier(direction)}`;
 		case "off ramp":
-			return `Take the exit${direction}`;
+			return `اسلك المخرج${translateModifier(direction)}`;
 		case "roundabout":
 		case "rotary":
-			return `Enter the roundabout${exit ? ` and take exit ${exit}` : ""}`;
+		case "roundabout turn":
+			return `ادخل الدوار${exit ? ` واسلك المخرج ${exit}` : ""}`;
 		case "exit roundabout":
 		case "exit rotary":
-			return `Exit the roundabout${direction}`;
+			return `اخرج من الدوار${translateModifier(direction)}`;
 		case "uturn":
-			return "Make a U-turn";
+			return "قم بدوران للخلف";
 		default:
-			return type.charAt(0).toUpperCase() + type.slice(1);
+			return "تابع السير بحذر";
 	}
 }
 
@@ -268,15 +287,15 @@ export function GenDataRoute(props: GenDataRouteProps) {
 
 	function formatDuration(seconds: number): string {
 		const mins = Math.round(seconds / 60);
-		if (mins < 60) return `${mins} min`;
+		if (mins < 60) return `${mins} دقيقة`;
 		const hours = Math.floor(mins / 60);
 		const remainingMins = mins % 60;
-		return `${hours}h ${remainingMins}m`;
+		return `${hours} ساعة ${remainingMins} دقيقة`;
 	}
 
 	function formatDistance(meters: number): string {
-		if (meters < 1000) return `${Math.round(meters)} m`;
-		return `${(meters / 1000).toFixed(1)} km`;
+		if (meters < 1000) return `${Math.round(meters)} م`;
+		return `${(meters / 1000).toFixed(1)} كم`;
 	}
 
 	if (!isLoaded) {
@@ -291,9 +310,9 @@ export function GenDataRoute(props: GenDataRouteProps) {
 				className="absolute right-3 bottom-3 left-3 z-20 sm:right-3 sm:left-auto"
 			>
 				<Card className="w-fit max-w-full flex-row items-center gap-2 rounded-lg py-2 pr-3 pl-2 shadow-lg">
-					<Badge variant="destructive">Route unavailable</Badge>
+					<Badge variant="destructive">المسار غير متاح</Badge>
 					<p className="text-muted-foreground text-xs">
-						Unable to generate this route.
+						تعذّر إنشاء هذا المسار.
 					</p>
 				</Card>
 			</motion.div>
@@ -324,7 +343,7 @@ export function GenDataRoute(props: GenDataRouteProps) {
 								) : (
 									<RouteIcon />
 								)}
-								{isPending ? "Finding route" : "Route"}
+								{isPending ? "جارٍ البحث عن المسار" : "المسار"}
 							</Badge>
 							<div className="flex items-center gap-1.5 text-xs">
 								<Clock3 className="text-muted-foreground size-3.5" />
@@ -336,7 +355,7 @@ export function GenDataRoute(props: GenDataRouteProps) {
 							</div>
 							{nearbyPlaces.length > 0 && (
 								<span className="text-muted-foreground border-l pl-3 text-xs">
-									{nearbyPlaces.length} nearby
+									{nearbyPlaces.length} مكان قريب
 								</span>
 							)}
 							{routeSteps.length > 0 && (
@@ -348,7 +367,7 @@ export function GenDataRoute(props: GenDataRouteProps) {
 									aria-expanded={showDirections}
 									onClick={() => setShowDirections((current) => !current)}
 								>
-									Directions
+									الاتجاهات
 									{showDirections ? <ChevronUp /> : <ChevronDown />}
 								</Button>
 							)}

@@ -1,10 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+
+body,
+button,
+input,
+textarea,
+select {
+  font-family: "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-semibold,
+.font-bold {
+  font-family: "Noto Kufi Arabic", "Noto Sans Arabic", "Tahoma", sans-serif;
+}
 
 :root {
   --background: oklch(1 0 0);

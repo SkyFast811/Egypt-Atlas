@@ -42,9 +42,9 @@ function LocationTrackingLayer() {
 	if (!session?.user) {
 		return (
 			<div className="absolute right-3 bottom-3 z-20 rounded-md border bg-background/95 p-3 shadow-sm">
-				<p className="mb-2 text-sm">Sign in to track your location.</p>
+				<p className="mb-2 text-sm">سجّل الدخول لتتبع موقعك.</p>
 				<Button asChild size="sm">
-					<Link to="/auth">Sign in</Link>
+					<Link to="/auth">تسجيل الدخول</Link>
 				</Button>
 			</div>
 		);
@@ -61,7 +61,7 @@ function LocationTrackingLayer() {
 
 	const startTracking = () => {
 		if (!navigator.geolocation) {
-			setError("Geolocation is not available in this browser.");
+			setError("خدمة تحديد الموقع غير متاحة في هذا المتصفح.");
 			return;
 		}
 
@@ -96,13 +96,13 @@ function LocationTrackingLayer() {
 				},
 				(positionError) => {
 					const messages: Record<number, string> = {
-						1: "Location permission was denied. Allow location access in your browser to track yourself.",
-						2: "Your current location could not be determined.",
-						3: "The location request timed out. Try again.",
+						1: "تم رفض إذن تحديد الموقع. اسمح للمتصفح بالوصول إلى موقعك للتتبع.",
+						2: "تعذّر تحديد موقعك الحالي.",
+						3: "انتهت مهلة طلب الموقع. حاول مرة أخرى.",
 					};
 					setError(
 						messages[positionError.code] ??
-							"Location tracking failed. Try again.",
+							"تعذّر تتبع الموقع. حاول مرة أخرى.",
 					);
 					stopTracking();
 				},
@@ -110,7 +110,7 @@ function LocationTrackingLayer() {
 			);
 			setIsTracking(true);
 		} catch {
-			setError("Location tracking could not be started. Try again.");
+			setError("تعذّر بدء تتبع الموقع. حاول مرة أخرى.");
 			stopTracking();
 		}
 	};
@@ -129,7 +129,7 @@ function LocationTrackingLayer() {
 					) : (
 						<Locate className="size-4" />
 					)}
-					{isTracking ? "Stop tracking" : "Track my location"}
+					{isTracking ? "إيقاف التتبع" : "تتبع موقعي"}
 				</Button>
 				{error && (
 					<p
@@ -145,7 +145,7 @@ function LocationTrackingLayer() {
 					<MarkerContent>
 						<div
 							role="img"
-							aria-label="Your current location"
+							aria-label="موقعك الحالي"
 							className="relative flex size-8 items-center justify-center"
 						>
 							<span className="absolute size-8 animate-ping rounded-full bg-blue-500/20" />

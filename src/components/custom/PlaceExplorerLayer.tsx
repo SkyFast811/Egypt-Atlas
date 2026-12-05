@@ -4,6 +4,7 @@ import {
 	getPlaceCategory,
 	type PlaceCategory,
 	placeCategories,
+	getPoiCategoryLabel,
 } from "#/lib/place-categories";
 import { ArabicPlaceName } from "#/lib/place-names";
 import type { Place } from "#/lib/place-types";
@@ -105,16 +106,16 @@ function PlaceExplorerLayer({
 
 	return (
 		<>
-			<div className="absolute top-3 right-3 z-20 w-[min(22rem,calc(100%-1.5rem))] rounded-lg border bg-background/95 p-3 shadow-lg backdrop-blur">
-				<p className="mb-2 text-sm font-semibold">Explore places</p>
+			<div className="absolute top-3 right-3 z-20 w-[min(22rem,calc(100%-1.5rem))] rounded-lg border bg-background/95 p-3 shadow-lg backdrop-blur motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 duration-300">
+				<p className="mb-2 text-sm font-semibold">استكشف الأماكن</p>
 				<fieldset className="flex flex-wrap gap-1.5">
-					<legend className="sr-only">Filter place categories</legend>
+					<legend className="sr-only">تصفية فئات الأماكن</legend>
 					{placeCategories.map((option) => (
 						<button
 							key={option.id}
 							type="button"
 							aria-pressed={category === option.id}
-							className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
+							className={`rounded-full border px-2.5 py-1 text-xs transition-colors motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95 ${
 								category === option.id
 									? "border-primary bg-primary text-primary-foreground"
 									: "bg-background text-muted-foreground hover:bg-accent"
@@ -128,17 +129,17 @@ function PlaceExplorerLayer({
 				<p className="text-muted-foreground mt-2 text-xs" aria-live="polite">
 					{loadFailed ? (
 						<>
-							Some locations could not be loaded.{" "}
+							تعذّر تحميل بعض المواقع.{" "}
 							<button type="button" className="underline" onClick={onRetry}>
-								Retry
+								إعادة المحاولة
 							</button>
 						</>
 					) : isLoading ? (
-						`Loading locations… ${places.length.toLocaleString()} loaded`
+						`جارٍ تحميل المواقع… تم تحميل ${places.length.toLocaleString()}`
 					) : zoom < MINIMUM_ZOOM ? (
-						"Zoom in to see places on the map."
+						"قرّب الخريطة لرؤية الأماكن."
 					) : (
-						`${Math.min(matchingPlaces.length, MAX_VISIBLE_PLACES)} of ${matchingPlaces.length} places in view`
+						`${Math.min(matchingPlaces.length, MAX_VISIBLE_PLACES)} من ${matchingPlaces.length} مكان ظاهر`
 					)}
 				</p>
 				<a
@@ -147,7 +148,7 @@ function PlaceExplorerLayer({
 					target="_blank"
 					rel="noreferrer"
 				>
-					Place data © OpenStreetMap contributors
+					بيانات الأماكن © مساهمو خرائط الشارع المفتوحة
 				</a>
 			</div>
 
@@ -165,7 +166,7 @@ function PlaceExplorerLayer({
 									{getPlaceIcon(placeCategory)}
 								</div>
 								<MarkerTooltip>
-									{place.name ?? place.category}
+									{place.name ?? getPoiCategoryLabel(place.category)}
 									{place.city && ` · ${place.city}`}
 								</MarkerTooltip>
 								<MarkerPopup
@@ -178,11 +179,11 @@ function PlaceExplorerLayer({
 												{place.name ? (
 													<ArabicPlaceName name={place.name} />
 												) : (
-													place.category
+													getPoiCategoryLabel(place.category)
 												)}
 											</h3>
 											<p className="text-muted-foreground capitalize">
-												{place.category}
+												{getPoiCategoryLabel(place.category)}
 												{place.city && ` · ${place.city}`}
 											</p>
 										</div>
@@ -207,7 +208,7 @@ function PlaceExplorerLayer({
 															rel="noreferrer"
 															className="shrink-0 underline"
 														>
-															Image source
+															مصدر الصورة
 														</a>
 													)}
 												</figcaption>
@@ -225,7 +226,7 @@ function PlaceExplorerLayer({
 												rel="noreferrer"
 												className="inline-block text-xs underline"
 											>
-												Read more on Wikipedia
+												المزيد على ويكيبيديا
 											</a>
 										)}
 									</div>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	getEnrichedDescription,
+	getPoiImageSearchNames,
 	isRelevantImageMatch,
 	isPlaceholderDescription,
 	mapOpenverseImage,
@@ -32,6 +33,24 @@ test("image matching scores against the best alternate name", () => {
 	assert.equal(
 		isRelevantImageMatch(["Mediterranean beach"], ["Abu Simbel Temple"]),
 		false,
+	);
+});
+
+test("POI image search tries distinct alternate names, capped at four", () => {
+	assert.deepEqual(
+		getPoiImageSearchNames("Naama Bay & SOHO Square", [
+			"Naama Bay",
+			"SOHO Square",
+			"Naama Bay",
+			"Sharm el-Sheikh",
+			"extra alias",
+		]),
+		[
+			"Naama Bay & SOHO Square",
+			"Naama Bay",
+			"SOHO Square",
+			"Sharm el-Sheikh",
+		],
 	);
 });
 

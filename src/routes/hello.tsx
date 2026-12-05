@@ -5,5 +5,5 @@ export const Route = createFileRoute("/hello")({
 });
 
 function RouteComponent() {
-	return <div>Hello "/hello"!</div>;
+	return <div>مرحباً بكم في «/hello»!</div>;
 }

@@ -36,19 +36,22 @@ function AuthPage() {
 					: await authClient.signUp.email({ name, email, password });
 
 			if (result.error) {
+				console.error("Authentication failed.", result.error);
 				setError(
-					result.error.message ||
-						"Authentication failed. Check your details and try again.",
+					mode === "signIn"
+						? "تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور."
+						: "تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.",
 				);
 				return;
 			}
 
 			await navigate({ to: "/" });
 		} catch (submitError) {
+			console.error("Authentication request failed.", submitError);
 			setError(
-				submitError instanceof Error
-					? submitError.message
-					: "Unable to authenticate. Please try again.",
+				mode === "signIn"
+					? "تعذر تسجيل الدخول. حاول مرة أخرى."
+					: "تعذر إنشاء الحساب. حاول مرة أخرى.",
 			);
 		} finally {
 			setIsSubmitting(false);
@@ -58,23 +61,23 @@ function AuthPage() {
 	if (isPending) {
 		return (
 			<p className="text-muted-foreground p-6 text-center">
-				Checking sign-in...
+				جارٍ التحقق من تسجيل الدخول...
 			</p>
 		);
 	}
 
 	if (session?.user) {
 		return (
-			<Card className="mx-auto mt-10 max-w-md">
+			<Card className="mx-auto mt-10 max-w-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 duration-300">
 				<CardHeader>
-					<CardTitle>You’re signed in</CardTitle>
+					<CardTitle>تم تسجيل دخولك</CardTitle>
 					<CardDescription>
-						Your trips and location tracking are ready to use.
+						رحلاتك وتتبع موقعك جاهزان للاستخدام.
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<Button asChild>
-						<Link to="/">Go to the map</Link>
+						<Link to="/">الانتقال إلى الخريطة</Link>
 					</Button>
 				</CardContent>
 			</Card>
@@ -82,13 +85,13 @@ function AuthPage() {
 	}
 
 	return (
-		<Card className="mx-auto mt-10 max-w-md">
+		<Card className="mx-auto mt-10 max-w-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 duration-300">
 			<CardHeader>
 				<CardTitle>
-					{mode === "signIn" ? "Welcome back" : "Create your account"}
+					{mode === "signIn" ? "مرحباً بعودتك" : "إنشاء حسابك"}
 				</CardTitle>
 				<CardDescription>
-					Sign in to plan, save, and track your trips.
+					سجّل الدخول لتخطيط رحلاتك وحفظها وتتبعها.
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
@@ -98,7 +101,7 @@ function AuthPage() {
 							htmlFor="auth-name"
 							className="block space-y-1.5 text-sm font-medium"
 						>
-							Name
+							الاسم
 							<Input
 								id="auth-name"
 								autoComplete="name"
@@ -113,7 +116,7 @@ function AuthPage() {
 						htmlFor="auth-email"
 						className="block space-y-1.5 text-sm font-medium"
 					>
-						Email
+						البريد الإلكتروني
 						<Input
 							id="auth-email"
 							type="email"
@@ -127,7 +130,7 @@ function AuthPage() {
 						htmlFor="auth-password"
 						className="block space-y-1.5 text-sm font-medium"
 					>
-						Password
+						كلمة المرور
 						<Input
 							id="auth-password"
 							type="password"
@@ -147,15 +150,15 @@ function AuthPage() {
 					)}
 					<Button className="w-full" type="submit" disabled={isSubmitting}>
 						{isSubmitting
-							? "Please wait..."
+							? "يرجى الانتظار..."
 							: mode === "signIn"
-								? "Sign in"
-								: "Create account"}
+								? "تسجيل الدخول"
+								: "إنشاء حساب"}
 					</Button>
 					<p className="text-muted-foreground text-center text-sm">
 						{mode === "signUp"
-							? "Already have an account?"
-							: "New to Egypt Atlas?"}{" "}
+							? "لديك حساب بالفعل؟"
+							: "جديد على أطلس مصر؟"}{" "}
 						<button
 							type="button"
 							className="text-foreground underline underline-offset-4"
@@ -164,7 +167,7 @@ function AuthPage() {
 								setMode(mode === "signUp" ? "signIn" : "signUp");
 							}}
 						>
-							{mode === "signUp" ? "Sign in" : "Create an account"}
+							{mode === "signUp" ? "تسجيل الدخول" : "إنشاء حساب"}
 						</button>
 					</p>
 				</form>
