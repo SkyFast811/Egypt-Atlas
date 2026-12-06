@@ -65,10 +65,16 @@ non-production database and a URL appropriate to the preview deployment.
   Production otherwise uses `https://egypt-atlas-phi.vercel.app`; previews use
   their `VERCEL_URL`. The Vercel deployment, branch, and project production
   URLs are trusted as auth origins.
+- `ADMIN_PASSWORD`: a private shared admin password of at least 16 characters
+  for `/admin`. It grants access to POI/place editing and user viewing/deletion;
+  changing it invalidates existing admin sessions. Configure it in the
+  deployment environment and in the ignored `.env.local` file for local
+  development. Do not expose it through a `VITE_` variable.
 
 Apply the database migrations to the production database with `pnpm db:migrate`
 before using authentication or saved trips. For local development, create an ignored `.env.local` file in the project root
-with `DATABASE_URL`, `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL`; `pnpm dev`
+with `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and
+`ADMIN_PASSWORD`; `pnpm dev`
 loads it automatically. Email verification is currently disabled; users can
 sign in immediately after creating an account. Other commands, such as
 `pnpm db:migrate`, need their environment variables set in the shell or pulled

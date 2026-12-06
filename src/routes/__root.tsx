@@ -8,7 +8,7 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { Compass, MapPinned } from "lucide-react";
+import { Compass, MapPinned, ShieldCheck } from "lucide-react";
 import BetterAuthHeader from "../integrations/better-auth/header-user";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
@@ -73,6 +73,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 										className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white"
 									>
 										<Compass className="size-4" /> الأماكن
+									</Link>
+									<Link
+										to="/admin"
+										activeOptions={{ exact: false }}
+										activeProps={{ className: "bg-white/10 text-white" }}
+										className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white"
+									>
+										<ShieldCheck className="size-4" /> الإدارة
 									</Link>
 								</nav>
 								<BetterAuthHeader />
