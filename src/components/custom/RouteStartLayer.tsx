@@ -5,6 +5,7 @@ import { useMap } from "../ui/map";
 type RouteLocation = {
 	name: string;
 	coordinates: [number, number];
+	arabicName?: string | null;
 };
 
 type RouteStartLayerProps = {
@@ -95,18 +96,21 @@ function RouteStartLayer({ locations }: RouteStartLayerProps) {
 				);
 				return;
 			}
+			const arabicName = location.arabicName?.trim() || undefined;
 			const nextStopNumber = selectedPositions.length + 1;
-			setSelectedPositions([
-				...selectedPositions,
+			const displayName = arabicName || location.name;
+			setSelectedPositions((current) => [
+				...current,
 				{
 					name: location.name,
 					coordinates,
+					arabicName,
 				},
 			]);
 			setMessage(
 				nextStopNumber === 1
-					? `تم تعيين نقطة البداية عند ${location.name} (${distanceKm.toFixed(1)} كم من النقطة المحددة). انقر بزر الماوس الأيمن مرة أخرى لإضافة محطات.`
-					: `تمت إضافة المحطة ${nextStopNumber}: ${location.name} (${distanceKm.toFixed(1)} كم من النقطة المحددة). انقر بزر الماوس الأيمن للمتابعة أو تغيير الوجهة.`,
+					? `تم تعيين نقطة البداية عند ${displayName} (${distanceKm.toFixed(1)} كم من النقطة المحددة). انقر بزر الماوس الأيمن مرة أخرى لإضافة محطات.`
+					: `تمت إضافة المحطة ${nextStopNumber}: ${displayName} (${distanceKm.toFixed(1)} كم من النقطة المحددة). انقر بزر الماوس الأيمن للمتابعة أو تغيير الوجهة.`,
 			);
 		};
 

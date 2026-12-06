@@ -14,7 +14,14 @@ import {
 } from "../ui/card";
 import { Input } from "../ui/input";
 
-function TripPlanner() {
+type PoiName = {
+	name: string;
+	arabicName: string | null;
+	lng: number;
+	lat: number;
+};
+
+function TripPlanner({ pois }: { pois: PoiName[] }) {
 	const routingContext = useContext(RoutingContext);
 	const selectedPositions = routingContext?.[0] ?? [];
 	const setSelectedPositions = routingContext?.[1];
@@ -77,6 +84,28 @@ function TripPlanner() {
 			return reordered;
 		});
 	};
+	const getStopArabicName = (stop: {
+		name: string;
+		coordinates: [number, number];
+		arabicName?: string | null;
+	}) => {
+		const savedArabicName = stop.arabicName?.trim();
+		if (savedArabicName) return savedArabicName;
+
+		const poi =
+			pois.find(
+				(candidate) =>
+					candidate.name === stop.name && candidate.arabicName?.trim(),
+			) ??
+			pois.find(
+				(candidate) =>
+					Math.abs(candidate.lng - stop.coordinates[0]) < 0.00001 &&
+					Math.abs(candidate.lat - stop.coordinates[1]) < 0.00001,
+			);
+		const arabicName = poi?.arabicName?.trim();
+		if (arabicName) return arabicName;
+		return poi && /[\u0600-\u06ff]/u.test(poi.name) ? poi.name : undefined;
+	};
 
 	return (
 		<Card className="mb-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 duration-300">
@@ -86,7 +115,8 @@ function TripPlanner() {
 					خطط لرحلة
 				</CardTitle>
 				<CardDescription>
-					انقر بزر الماوس الأيمن على الخريطة لتوجيهك إلى أقرب مكان وإضافة محطات. حتى 10 محطات؛ المحطة الأخيرة هي الوجهة.
+					انقر بزر الماوس الأيمن على الخريطة لتوجيهك إلى أقرب مكان وإضافة محطات.
+					حتى 10 محطات؛ المحطة الأخيرة هي الوجهة.
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">
@@ -102,7 +132,10 @@ function TripPlanner() {
 									<span className="text-muted-foreground mr-1">
 										{index === 0 ? "البداية:" : `محطة ${index}:`}
 									</span>
-									<ArabicPlaceName name={stop.name} />
+									<ArabicPlaceName
+										name={stop.name}
+										arabicName={getStopArabicName(stop)}
+									/>
 								</span>
 								<Button
 									type="button"
@@ -202,7 +235,9 @@ function TripPlanner() {
 				<div className="space-y-2 border-t pt-3">
 					<h3 className="text-sm font-semibold">رحلاتك المحفوظة</h3>
 					{savedTrips.isPending ? (
-						<p className="text-muted-foreground text-sm">جارٍ تحميل الرحلات...</p>
+						<p className="text-muted-foreground text-sm">
+							جارٍ تحميل الرحلات...
+						</p>
 					) : savedTrips.data?.length ? (
 						<ul className="space-y-2">
 							{savedTrips.data.map((trip) => (

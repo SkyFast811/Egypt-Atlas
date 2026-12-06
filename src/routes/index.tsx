@@ -230,29 +230,14 @@ function RouteComponent() {
 		return [...new Map(rows.map((poi) => [poi.id, poi])).values()];
 	}, [loaderData]);
 	const routeLocations = useMemo(() => {
-		const locations: RouteStop[] = allPois.map((poi) => ({
-			name: poi.name,
-			coordinates: [poi.lng, poi.lat],
-		}));
-
-		for (const place of places) {
-			if (place.latitude === null || place.longitude === null) continue;
-			const longitude = Number(place.longitude);
-			const latitude = Number(place.latitude);
-			if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) continue;
-
-			locations.push({
-				name:
-					place.name?.trim() ||
-					(place.city
-						? `${getPoiCategoryLabel(place.category)} في ${place.city}`
-						: getPoiCategoryLabel(place.category)),
-				coordinates: [longitude, latitude],
-			});
-		}
-
-		return locations;
-	}, [allPois, places]);
+		return allPois.map(
+			(poi): RouteStop => ({
+				name: poi.name,
+				coordinates: [poi.lng, poi.lat],
+				arabicName: poi.arabicName?.trim() || undefined,
+			}),
+		);
+	}, [allPois]);
 	const searchResults = useMemo(() => {
 		const query = deferredSearchText.trim().toLocaleLowerCase();
 		if (!query) return [];
@@ -269,6 +254,14 @@ function RouteComponent() {
 	const selectedSearchPoi = allPois.find(
 		(poi) => poi.id === selectedSearchPoiId,
 	);
+	const selectedStart = selectedPositions[0];
+	const selectedStartPoi = selectedStart
+		? allPois.find(
+				(poi) =>
+					Math.abs(poi.lng - selectedStart.coordinates[0]) < 0.00001 &&
+					Math.abs(poi.lat - selectedStart.coordinates[1]) < 0.00001,
+			)
+		: undefined;
 	const selectSearchResult = (poi: (typeof allPois)[number]) => {
 		setSearchText("");
 		setSelectedSearchPoiId(poi.id);
@@ -349,14 +342,19 @@ function RouteComponent() {
 							<MarkerContent>
 								<MapPin className="size-7 fill-blue-600 text-white drop-shadow-md" />
 								<MarkerTooltip>
-									<ArabicPlaceName name={selectedPositions[0].name} />
+									<ArabicPlaceName
+										name={selectedStart.name}
+										arabicName={
+											selectedStart.arabicName ?? selectedStartPoi?.arabicName
+										}
+									/>
 								</MarkerTooltip>
 							</MarkerContent>
 						</MapMarker>
 					)}
 				</MapView>
 				{isHydrated && !isAuthPending && session?.user ? (
-					<TripPlanner />
+					<TripPlanner pois={allPois} />
 				) : (
 					isHydrated &&
 					!isAuthPending && (

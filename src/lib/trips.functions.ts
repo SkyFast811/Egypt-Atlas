@@ -18,6 +18,7 @@ const TripStopSchema = z.object({
 				latitude <= 90,
 			"إحداثيات المحطة خارج النطاق",
 		),
+	arabicName: z.string().trim().min(1).max(160).nullable().optional(),
 });
 
 const TripInputSchema = z.object({

@@ -151,6 +151,7 @@ export const places = pgTable("places", {
 export type TripStop = {
 	name: string;
 	coordinates: [number, number];
+	arabicName?: string | null;
 };
 
 export const trips = pgTable(
