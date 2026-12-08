@@ -200,7 +200,9 @@ async function translateMissingNames(pool: Pool, pois: PoiRecord[]) {
 		try {
 			const arabicName = await translatePlaceName(poi.name);
 			await pool.query(
-				"UPDATE egypt_pois SET arabic_name = $1 WHERE id = $2 AND arabic_name IS NULL",
+				`UPDATE egypt_pois
+				SET arabic_name = $1, name = $1
+				WHERE id = $2 AND arabic_name IS NULL`,
 				[arabicName, poi.id],
 			);
 			translated++;
@@ -286,6 +288,12 @@ async function main() {
 	const pool = new Pool({ connectionString: databaseUrl });
 	try {
 		await pool.query("SELECT 1");
+		await pool.query(
+			`UPDATE egypt_pois
+			SET name = btrim(arabic_name)
+			WHERE nullif(btrim(arabic_name), '') IS NOT NULL
+				AND name IS DISTINCT FROM btrim(arabic_name)`,
+		);
 		const descriptionUpdates = dryRun
 			? 0
 			: await fillDescriptionsFromSummaries(pool);

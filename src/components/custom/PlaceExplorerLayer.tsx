@@ -2,9 +2,9 @@ import { Coffee, Hotel, MapPin, Store, UtensilsCrossed } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
 	getPlaceCategory,
+	getPoiCategoryLabel,
 	type PlaceCategory,
 	placeCategories,
-	getPoiCategoryLabel,
 } from "#/lib/place-categories";
 import { ArabicPlaceName } from "#/lib/place-names";
 import type { Place } from "#/lib/place-types";

@@ -132,6 +132,9 @@ function RouteComponent() {
 	const { data: session, isPending: isAuthPending } = authClient.useSession();
 	const userId = session?.user.id;
 	const [selectedPositions, setSelectedPositions] = useState<RouteStop[]>([]);
+	const [trackedLocation, setTrackedLocation] = useState<
+		[number, number] | null
+	>(null);
 	const [placeCategory, setPlaceCategory] = useState<PlaceCategory>("all");
 	useEffect(() => {
 		setIsHydrated(true);
@@ -297,7 +300,7 @@ function RouteComponent() {
 					keyboard={false}
 					controls={
 						<>
-							<LocationTrackingLayer />
+							<LocationTrackingLayer onLocationChange={setTrackedLocation} />
 							{selectedSearchPoi && (
 								<SearchResultHighlight
 									place={selectedSearchPoi}
@@ -308,7 +311,10 @@ function RouteComponent() {
 					}
 				>
 					<ReturnButtonLayer />
-					<RouteStartLayer locations={routeLocations} />
+					<RouteStartLayer
+						locations={routeLocations}
+						trackedLocation={trackedLocation}
+					/>
 					<PlaceExplorerLayer
 						places={places}
 						category={placeCategory}
@@ -505,7 +511,7 @@ function SearchResultHighlight({
 			latitude={place.lat}
 			zIndex={1000}
 		>
-			<MarkerContent className="z-[1000]">
+			<MarkerContent className="z-1000">
 				<div className="relative flex flex-col items-center">
 					{!prefersReducedMotion && (
 						<>
@@ -559,16 +565,10 @@ function SearchResultHighlight({
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: prefersReducedMotion ? 0 : 0.15 }}
 					>
-						<ArabicPlaceName
-							name={place.name}
-							arabicName={place.arabicName}
-						/>
+						<ArabicPlaceName name={place.name} arabicName={place.arabicName} />
 					</motion.span>
 					<MarkerTooltip>
-						<ArabicPlaceName
-							name={place.name}
-							arabicName={place.arabicName}
-						/>
+						<ArabicPlaceName name={place.name} arabicName={place.arabicName} />
 					</MarkerTooltip>
 					<MarkerPopup
 						closeButton
@@ -726,9 +726,9 @@ function MapKeyModal() {
 									<span className="text-sm">مسارك المخطط والمحطات المحددة</span>
 								</div>
 								<p className="text-muted-foreground border-t pt-3 text-xs leading-relaxed">
-									انقر بزر الماوس الأيمن على الخريطة لتحديد نقطة البداية، ثم انقر
-									مرة أخرى لإضافة المحطات وتغيير الوجهة. النقر على الأماكن يعرض
-									تفاصيلها فقط.
+									انقر بزر الماوس الأيمن على الخريطة لتحديد نقطة البداية، ثم
+									انقر مرة أخرى لإضافة المحطات وتغيير الوجهة. النقر على الأماكن
+									يعرض تفاصيلها فقط.
 								</p>
 							</div>
 						</motion.div>

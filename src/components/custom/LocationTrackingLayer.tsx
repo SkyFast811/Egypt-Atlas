@@ -10,7 +10,13 @@ type UserLocation = {
 	latitude: number;
 };
 
-function LocationTrackingLayer() {
+type LocationTrackingLayerProps = {
+	onLocationChange: (coordinates: [number, number] | null) => void;
+};
+
+function LocationTrackingLayer({
+	onLocationChange,
+}: LocationTrackingLayerProps) {
 	const { map, isLoaded } = useMap();
 	const { data: session, isPending } = authClient.useSession();
 	const userId = session?.user.id;
@@ -29,13 +35,16 @@ function LocationTrackingLayer() {
 		[],
 	);
 	useEffect(() => {
-		if (isPending || userId || watchIdRef.current === null) return;
-		navigator.geolocation.clearWatch(watchIdRef.current);
+		if (isPending || userId) return;
+		if (watchIdRef.current !== null) {
+			navigator.geolocation.clearWatch(watchIdRef.current);
+		}
 		watchIdRef.current = null;
 		hasCenteredRef.current = false;
 		setIsTracking(false);
 		setLocation(null);
-	}, [isPending, userId]);
+		onLocationChange(null);
+	}, [isPending, onLocationChange, userId]);
 
 	if (!map || isPending) return null;
 
@@ -76,6 +85,7 @@ function LocationTrackingLayer() {
 						latitude: position.coords.latitude,
 					};
 					setLocation(nextLocation);
+					onLocationChange([nextLocation.longitude, nextLocation.latitude]);
 					setError(null);
 
 					if (!hasCenteredRef.current) {
@@ -101,8 +111,7 @@ function LocationTrackingLayer() {
 						3: "انتهت مهلة طلب الموقع. حاول مرة أخرى.",
 					};
 					setError(
-						messages[positionError.code] ??
-							"تعذّر تتبع الموقع. حاول مرة أخرى.",
+						messages[positionError.code] ?? "تعذّر تتبع الموقع. حاول مرة أخرى.",
 					);
 					stopTracking();
 				},
@@ -117,7 +126,7 @@ function LocationTrackingLayer() {
 
 	return (
 		<>
-			<div className="absolute right-3 bottom-3 z-20 flex max-w-72 flex-col items-end gap-2">
+			<div className="absolute right-3 bottom-3 z-20 flex max-w-72 flex-col items-end gap-2 mb-8">
 				<Button
 					type="button"
 					variant={isTracking ? "default" : "secondary"}

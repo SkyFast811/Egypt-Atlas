@@ -64,6 +64,13 @@
       "when": 1794864804320,
       "tag": "0008_lucky_lord_tyger",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796510947050,
+      "tag": "0009_grey_caretaker",
+      "breakpoints": true
     }
   ]
 }

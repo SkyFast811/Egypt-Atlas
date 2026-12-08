@@ -1,14 +1,21 @@
 import { cn } from "cn";
+import { motion } from "framer-motion";
 import type * as React from "react";
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+function Card({
+	className,
+	...props
+}: React.ComponentProps<typeof motion.div>) {
 	return (
-		<div
+		<motion.div
 			data-slot="card"
 			className={cn(
-				"flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+				"flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm motion-reduce:transition-transform motion-reduce:duration-150 motion-reduce:ease-out motion-reduce:hover:scale-[1.06]",
 				className,
 			)}
+			whileHover={{ scale: 1.07, y: -4 }}
+			whileTap={{ scale: 0.98 }}
+			transition={{ type: "spring", stiffness: 320, damping: 14 }}
 			{...props}
 		/>
 	);

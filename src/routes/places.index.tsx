@@ -10,8 +10,8 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { Input } from "#/components/ui/input";
-import type { PlaceMediaImage } from "#/lib/place-media";
 import { getPoiCategoryLabel } from "#/lib/place-categories";
+import type { PlaceMediaImage } from "#/lib/place-media";
 import { matchesPlaceName } from "#/lib/place-name-variations";
 import { ArabicPlaceName } from "#/lib/place-names";
 import { getEgyptPois } from "./-index.functions";
@@ -30,7 +30,7 @@ function PlaceImagePreview({
 	const source = storedImage?.source;
 
 	return (
-		<div className="group relative flex h-44 items-center justify-center overflow-hidden bg-white/[0.04] text-muted-foreground">
+		<div className="group relative flex h-44 items-center justify-center overflow-hidden bg-white/4 text-muted-foreground">
 			{src ? (
 				<>
 					<img
@@ -107,7 +107,8 @@ function PlacesComponent() {
 						أماكن للزيارة والاستكشاف
 					</h1>
 					<p className="mt-2 max-w-xl text-sm text-muted-foreground">
-						تصفح المعالم والمواقع الطبيعية مع تاريخها وإرشادات الزوار في مكان واحد.
+						تصفح المعالم والمواقع الطبيعية مع تاريخها وإرشادات الزوار في مكان
+						واحد.
 					</p>
 				</div>
 				<p className="text-sm text-muted-foreground">{pois.length} مكاناً</p>
@@ -145,7 +146,7 @@ function PlacesComponent() {
 						<Card
 							key={poi.id}
 							style={{ animationDelay: `${Math.min(index * 35, 280)}ms` }}
-							className="group overflow-hidden rounded-sm border-white/10 bg-white/[0.03] shadow-none transition-colors hover:border-amber-400/50 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500 motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-1 motion-safe:hover:shadow-lg"
+							className="group overflow-hidden rounded-sm border-white/10 bg-white/3 shadow-none transition-colors hover:border-amber-400/50 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500 motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-1 motion-safe:hover:shadow-lg"
 						>
 							<PlaceImagePreview name={poi.name} storedImage={poi.images[0]} />
 							<CardHeader className="gap-3">

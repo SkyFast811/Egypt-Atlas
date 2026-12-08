@@ -10,6 +10,7 @@ type RouteLocation = {
 
 type RouteStartLayerProps = {
 	locations: RouteLocation[];
+	trackedLocation: [number, number] | null;
 };
 
 function distanceBetweenKm(first: [number, number], second: [number, number]) {
@@ -47,13 +48,13 @@ function findNearestLocation(
 	return nearest ? { location: nearest, distanceKm: nearestDistance } : null;
 }
 
-function RouteStartLayer({ locations }: RouteStartLayerProps) {
+function RouteStartLayer({ locations, trackedLocation }: RouteStartLayerProps) {
 	const { map, isLoaded } = useMap();
 	const routingContext = useContext(RoutingContext);
 	const selectedPositions = routingContext?.[0] ?? [];
 	const setSelectedPositions = routingContext?.[1];
 	const [message, setMessage] = useState(
-		"انقر بزر الماوس الأيمن على الخريطة لتحديد أقرب مكان كمسار. انقر مرة أخرى لإضافة محطات.",
+		"انقر بزر الماوس الأيمن على موقعك المتتبع لإضافته بدقة، أو على الخريطة لاختيار أقرب مكان.",
 	);
 
 	useEffect(() => {
@@ -68,17 +69,38 @@ function RouteStartLayer({ locations }: RouteStartLayerProps) {
 			}
 
 			const bounds = canvasContainer.getBoundingClientRect();
-			const lngLat = map.unproject([
+			const clickPoint = [
 				event.clientX - bounds.left,
 				event.clientY - bounds.top,
-			]);
+			] as [number, number];
+			const lngLat = map.unproject(clickPoint);
 			const clickedCoordinates: [number, number] = [lngLat.lng, lngLat.lat];
-			const nearest = findNearestLocation(clickedCoordinates, locations);
-			if (!nearest) {
-				setMessage("لا تتوفر أماكن أو معالم يمكن الوصول إليها.");
-				return;
+			const trackedPoint = trackedLocation
+				? map.project(trackedLocation)
+				: null;
+			const isTrackedLocation =
+				trackedPoint !== null &&
+				Math.hypot(
+					clickPoint[0] - trackedPoint.x,
+					clickPoint[1] - trackedPoint.y,
+				) <= 20;
+			let location: RouteLocation;
+			let distanceKm: number | null = null;
+			if (isTrackedLocation && trackedLocation) {
+				location = {
+					name: "موقعي الحالي",
+					coordinates: trackedLocation,
+					arabicName: "موقعي الحالي",
+				};
+			} else {
+				const nearest = findNearestLocation(clickedCoordinates, locations);
+				if (!nearest) {
+					setMessage("لا تتوفر أماكن أو معالم يمكن الوصول إليها.");
+					return;
+				}
+				location = nearest.location;
+				distanceKm = nearest.distanceKm;
 			}
-			const { location, distanceKm } = nearest;
 			const coordinates = location.coordinates;
 			if (
 				selectedPositions.some(
@@ -107,10 +129,14 @@ function RouteStartLayer({ locations }: RouteStartLayerProps) {
 					arabicName,
 				},
 			]);
+			const distanceMessage =
+				distanceKm === null
+					? ""
+					: ` (${distanceKm.toFixed(1)} كم من النقطة المحددة)`;
 			setMessage(
 				nextStopNumber === 1
-					? `تم تعيين نقطة البداية عند ${displayName} (${distanceKm.toFixed(1)} كم من النقطة المحددة). انقر بزر الماوس الأيمن مرة أخرى لإضافة محطات.`
-					: `تمت إضافة المحطة ${nextStopNumber}: ${displayName} (${distanceKm.toFixed(1)} كم من النقطة المحددة). انقر بزر الماوس الأيمن للمتابعة أو تغيير الوجهة.`,
+					? `تم تعيين نقطة البداية عند ${displayName}${distanceMessage}. انقر بزر الماوس الأيمن مرة أخرى لإضافة محطات.`
+					: `تمت إضافة المحطة ${nextStopNumber}: ${displayName}${distanceMessage}. انقر بزر الماوس الأيمن للمتابعة أو تغيير الوجهة.`,
 			);
 		};
 
@@ -122,7 +148,14 @@ function RouteStartLayer({ locations }: RouteStartLayerProps) {
 				true,
 			);
 		};
-	}, [isLoaded, locations, map, selectedPositions, setSelectedPositions]);
+	}, [
+		isLoaded,
+		locations,
+		map,
+		selectedPositions,
+		setSelectedPositions,
+		trackedLocation,
+	]);
 
 	return (
 		<div

@@ -101,6 +101,11 @@ async function main() {
 		const client = await pool.connect();
 		try {
 			await client.query("BEGIN");
+			await client.query(
+				`UPDATE egypt_pois
+				SET name = btrim(arabic_name)
+				WHERE nullif(btrim(arabic_name), '') IS NOT NULL`,
+			);
 			for (const poi of localizedPois) {
 				await client.query(
 					`UPDATE egypt_pois

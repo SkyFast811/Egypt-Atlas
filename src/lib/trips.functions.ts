@@ -79,9 +79,7 @@ export const deleteTrip = createServerFn({ method: "POST" })
 			.where(and(eq(trips.id, data.tripId), eq(trips.userId, userId)))
 			.returning({ id: trips.id });
 		if (deleted.length === 0) {
-			throw new Error(
-				"الرحلة غير موجودة أو ليس لديك إذن بحذفها.",
-			);
+			throw new Error("الرحلة غير موجودة أو ليس لديك إذن بحذفها.");
 		}
 		return { success: true };
 	});

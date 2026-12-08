@@ -17,8 +17,8 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { ArabicPlaceName } from "#/lib/place-names";
 import { getPoiCategoryLabel } from "#/lib/place-categories";
+import { ArabicPlaceName } from "#/lib/place-names";
 import { getEgyptPoiById } from "./-index.functions";
 
 export const Route = createFileRoute("/places/$placeId")({
@@ -83,7 +83,7 @@ function PlaceDetailComponent() {
 				<ArrowLeft className="size-4" /> جميع الأماكن
 			</Link>
 			<div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.8fr)]">
-				<Card className="overflow-hidden rounded-sm border-white/10 bg-white/[0.03] shadow-none">
+				<Card className="overflow-hidden rounded-sm border-white/10 bg-white/3 shadow-none">
 					{poi.images.length > 0 ? (
 						<div className="grid gap-1">
 							{poi.images.slice(0, 1).map((image) => (
@@ -144,7 +144,7 @@ function PlaceDetailComponent() {
 							)}
 						</div>
 					) : (
-						<div className="flex min-h-48 flex-col items-center justify-center gap-2 bg-white/[0.03] text-sm text-muted-foreground">
+						<div className="flex min-h-48 flex-col items-center justify-center gap-2 bg-white/3 text-sm text-muted-foreground">
 							<ImageIcon className="size-6" />
 							<span>لا توجد صور محفوظة لهذا المكان حتى الآن.</span>
 						</div>
@@ -180,7 +180,7 @@ function PlaceDetailComponent() {
 				</Card>
 
 				<div className="grid content-start gap-4">
-					<Card className="rounded-sm border-white/10 bg-white/[0.03] shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
+					<Card className="rounded-sm border-white/10 bg-white/3 shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
 						<CardHeader className="grid-cols-[auto_1fr] items-center gap-3">
 							<CalendarDays className="size-5 text-amber-400" />
 							<div>
@@ -191,7 +191,7 @@ function PlaceDetailComponent() {
 							</div>
 						</CardHeader>
 					</Card>
-					<Card className="rounded-sm border-white/10 bg-white/[0.03] shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
+					<Card className="rounded-sm border-white/10 bg-white/3 shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
 						<CardHeader className="grid-cols-[auto_1fr] items-center gap-3">
 							<MapPin className="size-5 text-amber-400" />
 							<div>
@@ -206,11 +206,9 @@ function PlaceDetailComponent() {
 			</div>
 
 			<div className="mt-5 grid gap-5 lg:grid-cols-2">
-				<Card className="rounded-sm border-white/10 bg-white/[0.03] shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
+				<Card className="rounded-sm border-white/10 bg-white/3 shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
 					<CardHeader>
-						<CardTitle className="text-base">
-							التاريخ والخلفية
-						</CardTitle>
+						<CardTitle className="text-base">التاريخ والخلفية</CardTitle>
 						<CardDescription>
 							معلومات المكان المحفوظة في قاعدة بيانات أطلس مصر.
 						</CardDescription>
@@ -239,11 +237,9 @@ function PlaceDetailComponent() {
 					</CardContent>
 				</Card>
 
-				<Card className="rounded-sm border-white/10 bg-white/[0.03] shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
+				<Card className="rounded-sm border-white/10 bg-white/3 shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
 					<CardHeader>
-						<CardTitle className="text-base">
-							الأنشطة ودليل الزائر
-						</CardTitle>
+						<CardTitle className="text-base">الأنشطة ودليل الزائر</CardTitle>
 						<CardDescription>
 							إرشادات الأنشطة والزيارة المحفوظة لهذا المكان.
 						</CardDescription>

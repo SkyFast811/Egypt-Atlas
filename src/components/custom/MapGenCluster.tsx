@@ -5,10 +5,10 @@ import { LngLat, LngLatBounds } from "maplibre-gl";
 import { useEffect, useMemo, useState } from "react";
 import { PlaceMarkdown } from "#/components/custom/PlaceMarkdown";
 import PlacePopupImages from "#/components/custom/PlacePopupImages";
+import { getPoiCategoryLabel } from "#/lib/place-categories";
 import type { PlaceMediaImage } from "#/lib/place-media";
 import { ArabicPlaceName } from "#/lib/place-names";
 import { turnIcon, turnStyle } from "#/utils";
-import { getPoiCategoryLabel } from "#/lib/place-categories";
 import {
 	MapMarker,
 	MarkerContent,

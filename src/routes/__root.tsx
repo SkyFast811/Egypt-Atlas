@@ -1,12 +1,6 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import {
-	AnimatePresence,
-	MotionConfig,
-	motion,
-	useReducedMotion,
-} from "framer-motion";
-import {
 	createRootRouteWithContext,
 	HeadContent,
 	Link,
@@ -14,7 +8,16 @@ import {
 	useLocation,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import {
+	AnimatePresence,
+	MotionConfig,
+	motion,
+	stagger,
+	useAnimate,
+	useReducedMotion,
+} from "framer-motion";
 import { Compass, MapPinned, ShieldCheck } from "lucide-react";
+import { useLayoutEffect } from "react";
 import BetterAuthHeader from "../integrations/better-auth/header-user";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
@@ -44,6 +47,32 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 	}),
 	shellComponent: RootDocument,
 });
+
+function StaggeredPage({ children }: { children: React.ReactNode }) {
+	const [scope, animate] = useAnimate();
+	const prefersReducedMotion = useReducedMotion();
+
+	useLayoutEffect(() => {
+		const items = scope.current?.querySelectorAll(":scope > * > *");
+		if (!items?.length) return;
+
+		void animate(
+			Array.from(items),
+			{ opacity: [0, 1], y: [28, 0], scale: [0.97, 1] },
+			{
+				duration: prefersReducedMotion ? 0.28 : 0.58,
+				delay: stagger(prefersReducedMotion ? 0.14 : 0.24),
+				ease: "easeOut",
+			},
+		);
+	}, [animate, prefersReducedMotion, scope.current?.querySelectorAll]);
+
+	return (
+		<div ref={scope} className="page-stagger">
+			{children}
+		</div>
+	);
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const location = useLocation();
@@ -93,13 +122,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 									</Link>
 								</nav>
 								<BetterAuthHeader />
-						</div>
+							</div>
 						</header>
 						<main>
 							<AnimatePresence mode="wait">
 								<motion.div
 									key={location.pathname}
-									initial={{ opacity: 0 }}
+									initial={false}
 									animate={{ opacity: 1 }}
 									exit={{ opacity: 0 }}
 									transition={{
@@ -107,7 +136,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 										ease: "easeOut",
 									}}
 								>
-									{children}
+									<StaggeredPage>{children}</StaggeredPage>
 								</motion.div>
 							</AnimatePresence>
 						</main>
