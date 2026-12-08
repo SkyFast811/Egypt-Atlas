@@ -1,11 +1,17 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
-import { MotionConfig } from "framer-motion";
+import {
+	AnimatePresence,
+	MotionConfig,
+	motion,
+	useReducedMotion,
+} from "framer-motion";
 import {
 	createRootRouteWithContext,
 	HeadContent,
 	Link,
 	Scripts,
+	useLocation,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { Compass, MapPinned, ShieldCheck } from "lucide-react";
@@ -40,6 +46,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+	const location = useLocation();
+	const prefersReducedMotion = useReducedMotion();
+
 	return (
 		<html lang="ar" dir="rtl" className="dark min-h-full min-w-full">
 			<head>
@@ -86,7 +95,22 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 								<BetterAuthHeader />
 						</div>
 						</header>
-						<main>{children}</main>
+						<main>
+							<AnimatePresence mode="wait">
+								<motion.div
+									key={location.pathname}
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									exit={{ opacity: 0 }}
+									transition={{
+										duration: prefersReducedMotion ? 0.12 : 0.25,
+										ease: "easeOut",
+									}}
+								>
+									{children}
+								</motion.div>
+							</AnimatePresence>
+						</main>
 					</div>
 
 					<TanStackDevtools

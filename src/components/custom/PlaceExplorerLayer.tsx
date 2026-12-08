@@ -115,7 +115,7 @@ function PlaceExplorerLayer({
 							key={option.id}
 							type="button"
 							aria-pressed={category === option.id}
-							className={`rounded-full border px-2.5 py-1 text-xs transition-colors motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95 ${
+							className={`rounded-full border px-2.5 py-1 text-xs transition-colors motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-105 motion-safe:active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-105 motion-reduce:active:scale-95 ${
 								category === option.id
 									? "border-primary bg-primary text-primary-foreground"
 									: "bg-background text-muted-foreground hover:bg-accent"

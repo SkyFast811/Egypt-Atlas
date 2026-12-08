@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Image, Layers2, MapPin, Search, X } from "lucide-react";
 import {
 	useCallback,
@@ -632,6 +632,7 @@ const mapKeyItems = [
 function MapKeyModal() {
 	const [isOpen, setIsOpen] = useState(false);
 	const dialogRef = useRef<HTMLDialogElement>(null);
+	const prefersReducedMotion = useReducedMotion();
 
 	useEffect(() => {
 		if (isOpen && !dialogRef.current?.open) dialogRef.current?.showModal();
@@ -654,48 +655,85 @@ function MapKeyModal() {
 				aria-labelledby="map-key-title"
 				className="fixed inset-0 m-auto w-[min(24rem,calc(100%-2rem))] rounded-xl border bg-background p-0 text-foreground shadow-2xl backdrop:bg-black/60"
 				onClose={() => setIsOpen(false)}
+				onCancel={(event) => {
+					event.preventDefault();
+					setIsOpen(false);
+				}}
 			>
-				<div className="flex items-start justify-between gap-4 border-b p-5">
-					<div>
-						<h2 id="map-key-title" className="text-lg font-semibold">
-							مفتاح الخريطة
-						</h2>
-						<p className="text-muted-foreground mt-1 text-sm">
-							معنى علامات الخريطة ومسار الرحلة.
-						</p>
-					</div>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-sm"
-						aria-label="إغلاق مفتاح الخريطة"
-						onClick={() => dialogRef.current?.close()}
-					>
-						<X />
-					</Button>
-				</div>
-				<div className="space-y-3 p-5">
-					{mapKeyItems.map(({ category, label }) => (
-						<div key={category} className="flex items-center gap-3">
-							<span
-								className={`flex size-7 items-center justify-center rounded-full ${turnStyle(category)}`}
-							>
-								{turnIcon(category)}
-							</span>
-							<span className="text-sm">{label}</span>
-						</div>
-					))}
-					<div className="flex items-center gap-3 border-t pt-3">
-						<span className="relative flex size-7 items-center justify-center">
-							<span className="h-1 w-6 rounded-full bg-blue-500" />
-							<MapPin className="absolute size-4 fill-blue-600 text-white" />
-						</span>
-						<span className="text-sm">مسارك المخطط والمحطات المحددة</span>
-					</div>
-					<p className="text-muted-foreground border-t pt-3 text-xs leading-relaxed">
-						انقر بزر الماوس الأيمن على الخريطة لتحديد نقطة البداية، ثم انقر مرة أخرى لإضافة المحطات وتغيير الوجهة. النقر على الأماكن يعرض تفاصيلها فقط.
-					</p>
-				</div>
+				<AnimatePresence
+					onExitComplete={() => {
+						if (dialogRef.current?.open) dialogRef.current.close();
+					}}
+				>
+					{isOpen && (
+						<motion.div
+							key="map-key-dialog-content"
+							initial={
+								prefersReducedMotion
+									? { opacity: 0 }
+									: { opacity: 0, scale: 0.96, y: 12 }
+							}
+							animate={
+								prefersReducedMotion
+									? { opacity: 1 }
+									: { opacity: 1, scale: 1, y: 0 }
+							}
+							exit={
+								prefersReducedMotion
+									? { opacity: 0 }
+									: { opacity: 0, scale: 0.96, y: 8 }
+							}
+							transition={{
+								duration: prefersReducedMotion ? 0.12 : 0.18,
+								ease: "easeOut",
+							}}
+						>
+							<div className="flex items-start justify-between gap-4 border-b p-5">
+								<div>
+									<h2 id="map-key-title" className="text-lg font-semibold">
+										مفتاح الخريطة
+									</h2>
+									<p className="text-muted-foreground mt-1 text-sm">
+										معنى علامات الخريطة ومسار الرحلة.
+									</p>
+								</div>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon-sm"
+									aria-label="إغلاق مفتاح الخريطة"
+									onClick={() => setIsOpen(false)}
+								>
+									<X />
+								</Button>
+							</div>
+							<div className="space-y-3 p-5">
+								{mapKeyItems.map(({ category, label }) => (
+									<div key={category} className="flex items-center gap-3">
+										<span
+											className={`flex size-7 items-center justify-center rounded-full ${turnStyle(category)}`}
+										>
+											{turnIcon(category)}
+										</span>
+										<span className="text-sm">{label}</span>
+									</div>
+								))}
+								<div className="flex items-center gap-3 border-t pt-3">
+									<span className="relative flex size-7 items-center justify-center">
+										<span className="h-1 w-6 rounded-full bg-blue-500" />
+										<MapPin className="absolute size-4 fill-blue-600 text-white" />
+									</span>
+									<span className="text-sm">مسارك المخطط والمحطات المحددة</span>
+								</div>
+								<p className="text-muted-foreground border-t pt-3 text-xs leading-relaxed">
+									انقر بزر الماوس الأيمن على الخريطة لتحديد نقطة البداية، ثم انقر
+									مرة أخرى لإضافة المحطات وتغيير الوجهة. النقر على الأماكن يعرض
+									تفاصيلها فقط.
+								</p>
+							</div>
+						</motion.div>
+					)}
+				</AnimatePresence>
 			</dialog>
 		</>
 	);

@@ -7,6 +7,7 @@
 import type { MarkerOptions, PopupOptions } from "maplibre-gl";
 import * as MapLibreGL from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { motion, useReducedMotion } from "framer-motion";
 import type * as GeoJSON from "geojson";
 import { Loader2, Locate, Maximize, Minus, Plus, X } from "lucide-react";
 import {
@@ -696,7 +697,7 @@ function PopupCloseButton({ onClick }: { onClick: () => void }) {
 			type="button"
 			onClick={onClick}
 			aria-label="إغلاق النافذة"
-			className="focus-visible:ring-ring hover:bg-muted text-foreground absolute top-1 right-1 z-10 inline-flex size-5 cursor-pointer items-center justify-center rounded-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset"
+			className="focus-visible:ring-ring hover:bg-muted text-foreground absolute top-1 right-1 z-10 inline-flex size-5 cursor-pointer items-center justify-center rounded-sm transition-all motion-safe:hover:scale-110 motion-safe:active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-110 motion-reduce:active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset"
 		>
 			<X className="size-3.5" />
 		</button>
@@ -720,13 +721,21 @@ function MarkerPopup({
 }: MarkerPopupProps) {
 	const { marker, map } = useMarkerContext();
 	const container = useMemo(() => document.createElement("div"), []);
+	const prefersReducedMotion = useReducedMotion();
+	const [isOpen, setIsOpen] = useState(false);
+	const isPopupOpenRef = useRef(false);
+	const closeRequestedRef = useRef(false);
 	const { offset, maxWidth } = popupOptions;
+	const closeOnClick = popupOptions.closeOnClick !== false;
+	const closeOnMove = popupOptions.closeOnMove === true;
 
 	const popup = useMemo(() => {
 		const popupInstance = new MapLibreGL.Popup({
 			offset: 16,
 			...popupOptions,
 			closeButton: false,
+			closeOnClick: false,
+			closeOnMove: false,
 		})
 			.setMaxWidth("none")
 			.setDOMContent(container);
@@ -735,17 +744,42 @@ function MarkerPopup({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
+	const requestClose = useCallback(() => {
+		if (!isPopupOpenRef.current || closeRequestedRef.current) return;
+		closeRequestedRef.current = true;
+		setIsOpen(false);
+	}, []);
+
 	useEffect(() => {
 		if (!map) return;
 
 		popup.setDOMContent(container);
 		marker.setPopup(popup);
+		const handleOpen = () => {
+			isPopupOpenRef.current = true;
+			closeRequestedRef.current = false;
+			setIsOpen(true);
+		};
+		const handleClose = () => {
+			isPopupOpenRef.current = false;
+			closeRequestedRef.current = false;
+			setIsOpen(false);
+		};
+
+		popup.on("open", handleOpen);
+		popup.on("close", handleClose);
+		if (closeOnClick) map.on("click", requestClose);
+		if (closeOnMove) map.on("move", requestClose);
 
 		return () => {
+			popup.off("open", handleOpen);
+			popup.off("close", handleClose);
+			if (closeOnClick) map.off("click", requestClose);
+			if (closeOnMove) map.off("move", requestClose);
 			marker.setPopup(null);
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [map]);
+	}, [map, closeOnClick, closeOnMove, popup, marker, requestClose]);
 
 	// Sync popup options when they change.
 	useEffect(() => {
@@ -755,19 +789,37 @@ function MarkerPopup({
 		}
 	}, [popup, offset, maxWidth]);
 
-	const handleClose = () => popup.remove();
+	const handleAnimationComplete = () => {
+		if (!isOpen && closeRequestedRef.current) {
+			popup.remove();
+		}
+	};
 
 	return createPortal(
-		<div
+		<motion.div
 			className={cn(
 				"bg-popover text-popover-foreground relative max-h-[min(70vh,32rem)] max-w-62 overflow-y-auto overscroll-contain rounded-md border p-3 shadow-md",
-				"motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-200 ease-out",
 				className,
 			)}
+			initial={false}
+			animate={
+				isOpen
+					? prefersReducedMotion
+						? { opacity: 1 }
+						: { opacity: 1, scale: 1, y: 0 }
+					: prefersReducedMotion
+						? { opacity: 0 }
+						: { opacity: 0, scale: 0.96, y: 6 }
+			}
+			transition={{
+				duration: prefersReducedMotion ? 0.12 : 0.18,
+				ease: "easeOut",
+			}}
+			onAnimationComplete={handleAnimationComplete}
 		>
-			{closeButton && <PopupCloseButton onClick={handleClose} />}
+			{closeButton && <PopupCloseButton onClick={requestClose} />}
 			{children}
-		</div>,
+		</motion.div>,
 		container,
 	);
 }
