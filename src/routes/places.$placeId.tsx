@@ -89,7 +89,7 @@ function PlaceDetailComponent() {
 							{poi.images.slice(0, 1).map((image) => (
 								<figure key={image.url} className="group overflow-hidden">
 									<img
-										className="h-64 w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03] sm:h-80"
+										className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] sm:h-80"
 										src={image.url}
 										alt={image.alt || poi.name}
 										loading="lazy"
@@ -117,7 +117,7 @@ function PlaceDetailComponent() {
 											className="group min-w-0 overflow-hidden"
 										>
 											<img
-												className="h-32 w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105 sm:h-40"
+												className="h-32 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-40"
 												src={image.url}
 												alt={image.alt || poi.name}
 												loading="lazy"
