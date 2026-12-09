@@ -8,12 +8,7 @@ import {
 	useLocation,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import {
-	AnimatePresence,
-	MotionConfig,
-	motion,
-	useReducedMotion,
-} from "framer-motion";
+import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { Compass, MapPinned, ShieldCheck } from "lucide-react";
 import BetterAuthHeader from "../integrations/better-auth/header-user";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
@@ -100,20 +95,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 							</div>
 						</header>
 						<main>
-							<AnimatePresence mode="wait">
-								<motion.div
-									key={location.pathname}
-									initial={false}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{
-										duration: prefersReducedMotion ? 0.1 : 0.2,
-										ease: "easeOut",
-									}}
-								>
-									<StaggeredPage>{children}</StaggeredPage>
-								</motion.div>
-							</AnimatePresence>
+							<motion.div
+								key={location.pathname}
+								initial={false}
+								animate={{ opacity: 1 }}
+								transition={{
+									duration: prefersReducedMotion ? 0.1 : 0.2,
+									ease: "easeOut",
+								}}
+							>
+								<StaggeredPage>{children}</StaggeredPage>
+							</motion.div>
 						</main>
 					</div>
 

@@ -145,7 +145,7 @@ function PlacesComponent() {
 					{pois.map((poi, index) => (
 						<Card
 							key={poi.id}
-							style={{ animationDelay: `${Math.min(index * 35, 280)}ms` }}
+							style={{ animationDelay: `${Math.min(index * 55, 440)}ms` }}
 							className="place-card group overflow-hidden rounded-sm border-white/10 bg-white/3 shadow-none"
 						>
 							<PlaceImagePreview name={poi.name} storedImage={poi.images[0]} />

@@ -190,21 +190,21 @@ h3,
 
   .place-card {
     animation-name: place-card-fade;
-    animation-duration: 180ms;
+    animation-duration: 250ms;
   }
 
   .page-stagger > * > *,
   .page-stagger > * > *:only-child > *,
   .page-stagger > *:not(:has(> *)) {
     animation-name: page-section-fade;
-    animation-duration: 180ms;
+    animation-duration: 260ms;
   }
 
   .page-stagger :nth-child(1) { --page-stagger-delay: 0ms; }
-  .page-stagger :nth-child(2) { --page-stagger-delay: 40ms; }
-  .page-stagger :nth-child(3) { --page-stagger-delay: 80ms; }
-  .page-stagger :nth-child(4) { --page-stagger-delay: 120ms; }
-  .page-stagger :nth-child(n + 5) { --page-stagger-delay: 160ms; }
+  .page-stagger :nth-child(2) { --page-stagger-delay: 70ms; }
+  .page-stagger :nth-child(3) { --page-stagger-delay: 140ms; }
+  .page-stagger :nth-child(4) { --page-stagger-delay: 210ms; }
+  .page-stagger :nth-child(n + 5) { --page-stagger-delay: 280ms; }
 }
 
 @keyframes page-section-enter {
@@ -221,7 +221,7 @@ h3,
 
 @keyframes page-section-fade {
   from {
-    opacity: 0.75;
+    opacity: 0;
   }
 
   to {
@@ -231,7 +231,7 @@ h3,
 
 @keyframes place-card-fade {
   from {
-    opacity: 0.75;
+    opacity: 0;
   }
 
   to {
