@@ -141,12 +141,12 @@ function PlacesComponent() {
 			</div>
 
 			{pois.length ? (
-				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 duration-300">
+				<div className="-m-2 grid gap-4 p-2 sm:grid-cols-2 lg:grid-cols-3">
 					{pois.map((poi, index) => (
 						<Card
 							key={poi.id}
 							style={{ animationDelay: `${Math.min(index * 35, 280)}ms` }}
-							className="group overflow-hidden rounded-sm border-white/10 bg-white/3 shadow-none transition-colors hover:border-amber-400/50 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500 motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-1 motion-safe:hover:shadow-lg"
+							className="place-card group overflow-hidden rounded-sm border-white/10 bg-white/3 shadow-none"
 						>
 							<PlaceImagePreview name={poi.name} storedImage={poi.images[0]} />
 							<CardHeader className="gap-3">

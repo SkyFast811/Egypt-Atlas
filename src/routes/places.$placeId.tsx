@@ -75,7 +75,7 @@ function PlaceDetailComponent() {
 	);
 
 	return (
-		<article className="mx-auto max-w-5xl motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 duration-300">
+		<article className="mx-auto max-w-5xl">
 			<Link
 				to="/places"
 				className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-white"
@@ -180,7 +180,7 @@ function PlaceDetailComponent() {
 				</Card>
 
 				<div className="grid content-start gap-4">
-					<Card className="rounded-sm border-white/10 bg-white/3 shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
+					<Card className="rounded-sm border-white/10 bg-white/3 shadow-none transition-colors duration-150 hover:border-amber-400/30">
 						<CardHeader className="grid-cols-[auto_1fr] items-center gap-3">
 							<CalendarDays className="size-5 text-amber-400" />
 							<div>
@@ -191,7 +191,7 @@ function PlaceDetailComponent() {
 							</div>
 						</CardHeader>
 					</Card>
-					<Card className="rounded-sm border-white/10 bg-white/3 shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
+					<Card className="rounded-sm border-white/10 bg-white/3 shadow-none transition-colors duration-150 hover:border-amber-400/30">
 						<CardHeader className="grid-cols-[auto_1fr] items-center gap-3">
 							<MapPin className="size-5 text-amber-400" />
 							<div>
@@ -206,7 +206,7 @@ function PlaceDetailComponent() {
 			</div>
 
 			<div className="mt-5 grid gap-5 lg:grid-cols-2">
-				<Card className="rounded-sm border-white/10 bg-white/3 shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
+				<Card className="rounded-sm border-white/10 bg-white/3 shadow-none transition-colors duration-150 hover:border-amber-400/30">
 					<CardHeader>
 						<CardTitle className="text-base">التاريخ والخلفية</CardTitle>
 						<CardDescription>
@@ -237,7 +237,7 @@ function PlaceDetailComponent() {
 					</CardContent>
 				</Card>
 
-				<Card className="rounded-sm border-white/10 bg-white/3 shadow-none motion-safe:transition-[transform,border-color] motion-safe:duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-amber-400/30">
+				<Card className="rounded-sm border-white/10 bg-white/3 shadow-none transition-colors duration-150 hover:border-amber-400/30">
 					<CardHeader>
 						<CardTitle className="text-base">الأنشطة ودليل الزائر</CardTitle>
 						<CardDescription>

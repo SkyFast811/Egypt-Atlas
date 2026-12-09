@@ -12,12 +12,9 @@ import {
 	AnimatePresence,
 	MotionConfig,
 	motion,
-	stagger,
-	useAnimate,
 	useReducedMotion,
 } from "framer-motion";
 import { Compass, MapPinned, ShieldCheck } from "lucide-react";
-import { useLayoutEffect } from "react";
 import BetterAuthHeader from "../integrations/better-auth/header-user";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
@@ -49,29 +46,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function StaggeredPage({ children }: { children: React.ReactNode }) {
-	const [scope, animate] = useAnimate();
-	const prefersReducedMotion = useReducedMotion();
-
-	useLayoutEffect(() => {
-		const items = scope.current?.querySelectorAll(":scope > * > *");
-		if (!items?.length) return;
-
-		void animate(
-			Array.from(items),
-			{ opacity: [0, 1], y: [28, 0], scale: [0.97, 1] },
-			{
-				duration: prefersReducedMotion ? 0.28 : 0.58,
-				delay: stagger(prefersReducedMotion ? 0.14 : 0.24),
-				ease: "easeOut",
-			},
-		);
-	}, [animate, prefersReducedMotion, scope.current?.querySelectorAll]);
-
-	return (
-		<div ref={scope} className="page-stagger">
-			{children}
-		</div>
-	);
+	return <div className="page-stagger">{children}</div>;
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
@@ -132,7 +107,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 									animate={{ opacity: 1 }}
 									exit={{ opacity: 0 }}
 									transition={{
-										duration: prefersReducedMotion ? 0.12 : 0.25,
+										duration: prefersReducedMotion ? 0.1 : 0.2,
 										ease: "easeOut",
 									}}
 								>

@@ -68,7 +68,7 @@ function AuthPage() {
 
 	if (session?.user) {
 		return (
-			<Card className="mx-auto mt-10 max-w-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 duration-300">
+			<Card className="mx-auto mt-10 max-w-md">
 				<CardHeader>
 					<CardTitle>تم تسجيل دخولك</CardTitle>
 					<CardDescription>
@@ -85,7 +85,7 @@ function AuthPage() {
 	}
 
 	return (
-		<Card className="mx-auto mt-10 max-w-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 duration-300">
+		<Card className="mx-auto mt-10 max-w-md">
 			<CardHeader>
 				<CardTitle>
 					{mode === "signIn" ? "مرحباً بعودتك" : "إنشاء حسابك"}
@@ -159,7 +159,7 @@ function AuthPage() {
 						{mode === "signUp" ? "لديك حساب بالفعل؟" : "جديد على أطلس مصر؟"}{" "}
 						<button
 							type="button"
-							className="text-foreground underline underline-offset-4"
+							className="text-foreground underline underline-offset-4 transition-colors hover:text-amber-300"
 							onClick={() => {
 								setError(null);
 								setMode(mode === "signUp" ? "signIn" : "signUp");

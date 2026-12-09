@@ -106,6 +106,135 @@ h3,
   }
 }
 
-.page-stagger > * > * {
-  opacity: 0;
+[data-slot="button"] {
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-slot="button"]:not(:disabled):hover {
+    transform: translateY(-1px) scale(1.015);
+  }
+
+  .place-card:hover {
+    transform: translateY(-2px) scale(1.015);
+    border-color: rgb(251 191 36 / 45%);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 18%);
+  }
+}
+
+[data-slot="button"]:not(:disabled):active {
+  transform: scale(0.99);
+}
+
+[data-slot="input"] {
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="input"]:not(:disabled):hover:not(:focus-visible) {
+    border-color: rgb(255 255 255 / 35%);
+  }
+}
+
+.page-stagger > * > *,
+.page-stagger > * > *:only-child > *,
+.page-stagger > *:not(:has(> *)) {
+  animation: page-section-enter 360ms ease-out both;
+  animation-delay: var(--page-stagger-delay, 0ms);
+}
+
+.page-stagger :nth-child(1) { --page-stagger-delay: 0ms; }
+.page-stagger :nth-child(2) { --page-stagger-delay: 70ms; }
+.page-stagger :nth-child(3) { --page-stagger-delay: 140ms; }
+.page-stagger :nth-child(4) { --page-stagger-delay: 210ms; }
+.page-stagger :nth-child(5) { --page-stagger-delay: 280ms; }
+.page-stagger :nth-child(6) { --page-stagger-delay: 280ms; }
+.page-stagger :nth-child(7) { --page-stagger-delay: 280ms; }
+.page-stagger :nth-child(8) { --page-stagger-delay: 280ms; }
+.page-stagger :nth-child(n + 9) { --page-stagger-delay: 280ms; }
+
+.place-card {
+  transform-origin: center;
+  animation: place-card-enter 280ms ease-out both;
+  transition:
+    transform 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+@keyframes place-card-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"] {
+    transition: none;
+  }
+
+  [data-slot="button"]:active {
+    transform: none;
+  }
+
+  [data-slot="input"],
+  .place-card {
+    transition: none;
+  }
+
+  .place-card {
+    animation-name: place-card-fade;
+    animation-duration: 180ms;
+  }
+
+  .page-stagger > * > *,
+  .page-stagger > * > *:only-child > *,
+  .page-stagger > *:not(:has(> *)) {
+    animation-name: page-section-fade;
+    animation-duration: 180ms;
+  }
+
+  .page-stagger :nth-child(1) { --page-stagger-delay: 0ms; }
+  .page-stagger :nth-child(2) { --page-stagger-delay: 40ms; }
+  .page-stagger :nth-child(3) { --page-stagger-delay: 80ms; }
+  .page-stagger :nth-child(4) { --page-stagger-delay: 120ms; }
+  .page-stagger :nth-child(n + 5) { --page-stagger-delay: 160ms; }
+}
+
+@keyframes page-section-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes page-section-fade {
+  from {
+    opacity: 0.75;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes place-card-fade {
+  from {
+    opacity: 0.75;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
