@@ -132,6 +132,10 @@ h3,
   transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
 }
 
+.page-transition {
+  animation: page-transition-enter 240ms ease-out both;
+}
+
 @media (hover: hover) and (pointer: fine) {
   [data-slot="input"]:not(:disabled):hover:not(:focus-visible) {
     border-color: rgb(255 255 255 / 35%);
@@ -193,6 +197,10 @@ h3,
     animation-duration: 250ms;
   }
 
+  .page-transition {
+    animation-duration: 260ms;
+  }
+
   .page-stagger > * > *,
   .page-stagger > * > *:only-child > *,
   .page-stagger > *:not(:has(> *)) {
@@ -205,6 +213,16 @@ h3,
   .page-stagger :nth-child(3) { --page-stagger-delay: 140ms; }
   .page-stagger :nth-child(4) { --page-stagger-delay: 210ms; }
   .page-stagger :nth-child(n + 5) { --page-stagger-delay: 280ms; }
+}
+
+@keyframes page-transition-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes page-section-enter {

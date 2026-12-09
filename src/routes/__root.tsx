@@ -8,7 +8,7 @@ import {
 	useLocation,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { MotionConfig, motion, useReducedMotion } from "framer-motion";
+import { MotionConfig } from "framer-motion";
 import { Compass, MapPinned, ShieldCheck } from "lucide-react";
 import BetterAuthHeader from "../integrations/better-auth/header-user";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
@@ -46,7 +46,6 @@ function StaggeredPage({ children }: { children: React.ReactNode }) {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const location = useLocation();
-	const prefersReducedMotion = useReducedMotion();
 
 	return (
 		<html lang="ar" dir="rtl" className="dark min-h-full min-w-full">
@@ -95,17 +94,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 							</div>
 						</header>
 						<main>
-							<motion.div
-								key={location.pathname}
-								initial={false}
-								animate={{ opacity: 1 }}
-								transition={{
-									duration: prefersReducedMotion ? 0.1 : 0.2,
-									ease: "easeOut",
-								}}
-							>
+							<div key={location.pathname} className="page-transition">
 								<StaggeredPage>{children}</StaggeredPage>
-							</motion.div>
+							</div>
 						</main>
 					</div>
 
